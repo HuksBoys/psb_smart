@@ -1,0 +1,6 @@
+{
+  "name": "SPK-PSB SD Luqman Al-Hakim Surabaya",
+  "description": "Sistem Pendukung Keputusan Penerimaan Siswa Baru berbasis metode SMART untuk verifikasi berkas, observasi, pembobotan kriteria, dan penempatan kelas SD Luqman Al-Hakim Surabaya.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

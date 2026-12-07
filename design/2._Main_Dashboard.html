@@ -1,0 +1,500 @@
+<!DOCTYPE html><html lang="id" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — SPK-PSB SD Luqman Al-Hakim Surabaya</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="202eb0e31be537e9===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'emerald-brand': '#9FE823',
+        'primary': '#9FE823',
+        'on-primary': '#0D1406',
+        'primary-container': '#1E2B14',
+        'on-primary-container': '#B4F14B',
+        'secondary': '#2563EB',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#172554',
+        'on-secondary-container': '#93C5FD',
+        'tertiary': '#F59E0B',
+        'on-tertiary': '#111827',
+        'tertiary-container': '#2E2009',
+        'on-tertiary-container': '#FCD34D',
+        'surface': '#0D100E',
+        'on-surface': '#F3F6F4',
+        'on-surface-variant': '#9CA89E',
+        'surface-container-lowest': '#141815',
+        'surface-container-low': '#1B201C',
+        'surface-container': '#242B25',
+        'outline': '#525E54',
+        'outline-variant': '#252D26',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#2F1215',
+        'on-error-container': '#FCA5A5',
+        'success': '#22C55E',
+        'on-success': '#071A0E',
+        'success-container': '#132A19',
+        'on-success-container': '#86EFAC',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .bar-striped {
+      background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,0.04), rgba(255,255,255,0.04) 4px, transparent 4px, transparent 8px);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen">
+  <div class="flex min-h-screen">
+    <!-- Compact Icon-Rail Left Sidebar (matching reference UI) -->
+    <aside class="w-[72px] shrink-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col items-center justify-between py-gutter-md min-h-screen">
+      <div class="flex flex-col items-center gap-gutter-lg">
+        <!-- School Brand Mark -->
+        <a href="../dashboard/Dashboard.html" title="SPK-PSB SD Luqman Al-Hakim Surabaya" class="w-10 h-10 rounded-xl bg-surface-container-low border border-outline-variant flex items-center justify-center text-primary">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">school</span>
+        </a>
+
+        <!-- Navigation Icon Rail -->
+        <nav aria-label="Menu Utama" class="flex flex-col items-center gap-2">
+          <a href="../dashboard/Dashboard.html" aria-current="page" aria-label="Dashboard" title="Dashboard" class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">grid_view</span>
+          </a>
+          <a href="../data-calon-siswa/DataCalonSiswa.html" aria-label="Data Calon Siswa" title="Data Calon Siswa" class="w-10 h-10 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
+          </a>
+          <a href="../data-calon-siswa/DataCalonSiswa.html#jadwal" aria-label="Jadwal Observasi" title="Jadwal Observasi" class="w-10 h-10 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
+          </a>
+          <a href="../master-kriteria/MasterKriteria.html" aria-label="Master Kriteria &amp; Bobot" title="Master Kriteria &amp; Bobot" class="w-10 h-10 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+          </a>
+          <a href="../perhitungan-smart/PerhitunganSmart.html" aria-label="Perhitungan SMART" title="Perhitungan SMART" class="w-10 h-10 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calculate</span>
+          </a>
+          <a href="../hasil-ranking/HasilRanking.html" aria-label="Hasil Ranking &amp; Kelas" title="Hasil Ranking &amp; Kelas" class="w-10 h-10 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">leaderboard</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom Sign Out -->
+      <div class="flex flex-col items-center gap-2">
+        <a href="../login/Login.html" aria-label="Keluar Sistem" title="Keluar Sistem" class="w-10 h-10 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="h-[72px] px-gutter-lg flex items-center justify-between gap-gutter-md shrink-0">
+        <div class="flex flex-col">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Dashboard</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Ringkasan seleksi penerimaan siswa baru &amp; metode SMART SD Luqman Al-Hakim</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface-variant w-60">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">search</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Cari calon siswa atau kriteria...</span>
+          </div>
+          <div class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">event</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md whitespace-nowrap">TA 2026/2027</span>
+          </div>
+          <button type="button" aria-label="Notifikasi" class="w-9 h-9 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:text-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+          </button>
+          <div class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface">
+            <span class="w-6 h-6 rounded-md bg-primary text-on-primary flex items-center justify-center">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">AD</span>
+            </span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Administrator</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Bento Content -->
+      <main class="flex-1 px-gutter-lg pb-gutter-lg flex flex-col gap-gutter-md">
+        <!-- Top Row: 4 KPI Cards (matching reference KPI cards with circular lime arrow) -->
+        <section aria-label="Ringkasan Statistik PSB" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch">
+          <!-- KPI 1 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-on-surface-variant">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">groups</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md uppercase tracking-wider">Total Pendaftar</span>
+              </div>
+              <a href="../data-calon-siswa/DataCalonSiswa.html" aria-label="Buka Data Calon Siswa" class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 hover:opacity-90">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">north_east</span>
+              </a>
+            </div>
+            <div class="flex items-baseline gap-2.5 flex-wrap">
+              <p data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums whitespace-nowrap">108 / 120 Kuota</p>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary-container text-on-primary-container whitespace-nowrap">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">▲ 90%</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- KPI 2 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-on-surface-variant">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">assignment_turned_in</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md uppercase tracking-wider">Sudah Observasi</span>
+              </div>
+              <a href="../perhitungan-smart/PerhitunganSmart.html" aria-label="Buka Perhitungan SMART" class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 hover:opacity-90">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">north_east</span>
+              </a>
+            </div>
+            <div class="flex items-baseline gap-2.5 flex-wrap">
+              <p data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums whitespace-nowrap">96 Siswa</p>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-success-container text-on-success-container whitespace-nowrap">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">▲ Siap SMART</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- KPI 3 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-on-surface-variant">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">hourglass_top</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md uppercase tracking-wider">Verifikasi Berkas</span>
+              </div>
+              <a href="../data-calon-siswa/DataCalonSiswa.html" aria-label="Cek Verifikasi Berkas" class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 hover:opacity-90">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">north_east</span>
+              </a>
+            </div>
+            <div class="flex items-baseline gap-2.5 flex-wrap">
+              <p data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums whitespace-nowrap">12 Siswa</p>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-tertiary-container text-on-tertiary-container whitespace-nowrap">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Menunggu</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- KPI 4 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-on-surface-variant">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md uppercase tracking-wider">Status Bobot SMART</span>
+              </div>
+              <a href="../master-kriteria/MasterKriteria.html" aria-label="Kelola Master Kriteria" class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 hover:opacity-90">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">north_east</span>
+              </a>
+            </div>
+            <div class="flex items-baseline gap-2.5 flex-wrap">
+              <p data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums whitespace-nowrap">Valid 100%</p>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary-container text-on-primary-container whitespace-nowrap">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">4 Kriteria</span>
+              </span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Middle Bento Row: Criteria Ledger (4 cols) + Bar Chart (4 cols) + Donut Chart (4 cols) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-stretch">
+          <!-- Left: Ringkasan Bobot & Normalisasi Kriteria SMART (Signal Ledger style) -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-4 bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-center justify-between">
+              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Ringkasan Bobot &amp; Normalisasi Kriteria SMART</h2>
+              <a href="../master-kriteria/MasterKriteria.html" aria-label="Tambah Kriteria" class="w-7 h-7 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface-variant hover:text-on-surface flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+              </a>
+            </header>
+
+            <div class="flex flex-col gap-2.5">
+              <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant">
+                <div class="flex flex-col">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-sm bg-primary shrink-0"></span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Rata-rata Tes IQ</span>
+                  </div>
+                  <span data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface tabular-nums pl-4">40%</span>
+                </div>
+                <span class="px-2.5 py-1 rounded-md bg-primary-container text-on-primary-container tabular-nums">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md">0.40</span>
+                </span>
+              </div>
+
+              <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant">
+                <div class="flex flex-col">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-sm bg-secondary shrink-0"></span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Penghasilan Orang Tua</span>
+                  </div>
+                  <span data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface tabular-nums pl-4">30%</span>
+                </div>
+                <span class="px-2.5 py-1 rounded-md bg-secondary-container text-on-secondary-container tabular-nums">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md">0.30</span>
+                </span>
+              </div>
+
+              <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant">
+                <div class="flex flex-col">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-sm bg-tertiary shrink-0"></span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Relasi Keluarga</span>
+                  </div>
+                  <span data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface tabular-nums pl-4">20%</span>
+                </div>
+                <span class="px-2.5 py-1 rounded-md bg-tertiary-container text-on-tertiary-container tabular-nums">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md">0.20</span>
+                </span>
+              </div>
+
+              <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant">
+                <div class="flex flex-col">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-sm bg-success shrink-0"></span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Prestasi Anak</span>
+                  </div>
+                  <span data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface tabular-nums pl-4">10%</span>
+                </div>
+                <span class="px-2.5 py-1 rounded-md bg-success-container text-on-success-container tabular-nums">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md">0.10</span>
+                </span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Center: Bar Chart Card (matching the dark striped + electric lime bar chart) -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-4 bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-center justify-between gap-2">
+              <div>
+                <div class="flex items-baseline gap-2">
+                  <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">96 Siswa</span>
+                  <span class="px-2 py-0.5 rounded-md bg-success-container text-on-success-container">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">▲ 80%</span>
+                  </span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Sebaran Skor Akhir SMART</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-primary text-on-primary">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">TA 26/27</span>
+              </span>
+            </header>
+
+            <!-- Vertical Bars -->
+            <div class="grid grid-cols-4 gap-3 items-end h-48 pt-6 px-2">
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full h-[42%] rounded-lg bg-surface-container-low border border-outline-variant bar-striped relative flex justify-center">
+                  <span class="w-4 h-1 rounded-full bg-primary mt-1.5"></span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Kls A</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <span class="px-2 py-0.5 rounded-full bg-primary text-on-primary mb-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">43 Siswa</span>
+                </span>
+                <div class="w-full h-[78%] rounded-lg bg-primary text-on-primary flex items-end justify-center pb-2 shadow-sm">
+                  <span data-design-text-token="label-sm" class="font-mono text-label-sm tabular-nums">45%</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface font-semibold">Kls B</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full h-[54%] rounded-lg bg-surface-container-low border border-outline-variant bar-striped relative flex justify-center">
+                  <span class="w-4 h-1 rounded-full bg-primary mt-1.5"></span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Kls C</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full h-[28%] rounded-lg bg-surface-container-low border border-outline-variant bar-striped relative flex justify-center">
+                  <span class="w-4 h-1 rounded-full bg-primary mt-1.5"></span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Kls D</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Right: Donut Chart "Distribusi Penempatan Kelas (A - D)" (matching Spending donut card) -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-4 bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Distribusi Penempatan Kelas (A - D)</h2>
+              <span class="px-2.5 py-1 rounded-lg bg-primary text-on-primary shrink-0">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">96 Siswa</span>
+              </span>
+            </header>
+
+            <div class="flex items-center justify-between gap-4 py-1">
+              <!-- Donut SVG -->
+              <div class="relative w-36 h-36 flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90" role="img" aria-label="Grafik donat distribusi penempatan kelas A sampai D">
+                  <circle cx="60" cy="60" r="44" fill="none" stroke="#1B201C" stroke-width="16"></circle>
+                  <circle cx="60" cy="60" r="44" fill="none" stroke="#9FE823" stroke-width="16" stroke-dasharray="55.29 276.46" stroke-dashoffset="0"></circle>
+                  <circle cx="60" cy="60" r="44" fill="none" stroke="#2563EB" stroke-width="16" stroke-dasharray="124.41 276.46" stroke-dashoffset="-55.29"></circle>
+                  <circle cx="60" cy="60" r="44" fill="none" stroke="#F59E0B" stroke-width="16" stroke-dasharray="69.12 276.46" stroke-dashoffset="-179.70"></circle>
+                  <circle cx="60" cy="60" r="44" fill="none" stroke="#525E54" stroke-width="16" stroke-dasharray="27.64 276.46" stroke-dashoffset="-248.82"></circle>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface tabular-nums">96</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Total</span>
+                </div>
+              </div>
+
+              <!-- Right-aligned Legend -->
+              <div class="flex flex-col gap-2 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-primary shrink-0"></span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Kelas A (90-100)</span>
+                  </div>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">19</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-secondary shrink-0"></span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Kelas B (70-89)</span>
+                  </div>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">43</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-tertiary shrink-0"></span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Kelas C (60-69)</span>
+                  </div>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">24</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Kelas D (50-59)</span>
+                  </div>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">10</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="px-3 py-2.5 rounded-lg bg-surface-container-low border border-outline-variant">
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                Kelas B mendominasi penempatan sebesar <span class="text-on-surface font-semibold">45%</span> dari total siswa terobservasi.
+              </p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Bottom Row: Electric Lime Insights Card (5 cols) + Quick SMART Actions Card (7 cols) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-stretch">
+          <!-- Featured Electric Lime Insights Card -->
+          <article class="lg:col-span-5 bg-primary text-on-primary rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-on-primary text-primary">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">auto_awesome</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Insight Seleksi</span>
+              </span>
+              <span class="material-symbols-outlined text-[20px] text-on-primary/70" aria-hidden="true">spark</span>
+            </div>
+
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-on-primary text-pretty">
+              90% kuota terpenuhi dengan 96 calon siswa siap diranking menggunakan metode SMART.
+            </p>
+
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-2 rounded-full bg-on-primary"></span>
+              <span class="w-5 h-2 rounded-full bg-on-primary"></span>
+              <span class="w-5 h-2 rounded-full bg-on-primary"></span>
+              <span class="w-5 h-2 rounded-full bg-on-primary"></span>
+              <span class="w-3 h-2 rounded-full bg-on-primary/30"></span>
+              <span class="w-3 h-2 rounded-full bg-on-primary/30"></span>
+            </div>
+          </article>
+
+          <!-- Right Card: Quick SMART Actions (matching bottom-right Ask card) -->
+          <article class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div>
+              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Akses Cepat Proses SMART</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Rumus aktif: u(ai) = Σ (wj × ui(ai)) dengan 4 kriteria terkalibrasi</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <a href="../data-calon-siswa/DataCalonSiswa.html" class="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface-variant hover:text-on-surface hover:border-primary/40 transition-colors">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">Input Data Calon Siswa</span>
+              </a>
+              <a href="../master-kriteria/MasterKriteria.html" class="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface-variant hover:text-on-surface hover:border-primary/40 transition-colors">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">Atur Bobot Kriteria</span>
+              </a>
+              <a href="../perhitungan-smart/PerhitunganSmart.html" class="px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface-variant hover:text-on-surface hover:border-primary/40 transition-colors">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">Lihat Matriks Utility</span>
+              </a>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 px-3.5 py-2 rounded-xl bg-surface-container-low border border-outline-variant">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Lihat hasil perankingan akhir &amp; penempatan kelas TA 2026/2027</span>
+              <a href="../hasil-ranking/HasilRanking.html" aria-label="Buka Hasil Ranking" class="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0 hover:opacity-90">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+              </a>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

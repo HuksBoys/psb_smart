@@ -1,0 +1,410 @@
+<!DOCTYPE html><html lang="id" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perhitungan Metode SMART — SPK-PSB SD Luqman Al-Hakim Surabaya</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="202eb0e31be537e9===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'emerald-brand': '#9FE823',
+        'primary': '#9FE823',
+        'on-primary': '#0D1406',
+        'primary-container': '#1E2B14',
+        'on-primary-container': '#B4F14B',
+        'secondary': '#2563EB',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#172554',
+        'on-secondary-container': '#93C5FD',
+        'tertiary': '#F59E0B',
+        'on-tertiary': '#111827',
+        'tertiary-container': '#2E2009',
+        'on-tertiary-container': '#FCD34D',
+        'surface': '#0D100E',
+        'on-surface': '#F3F6F4',
+        'on-surface-variant': '#9CA89E',
+        'surface-container-lowest': '#141815',
+        'surface-container-low': '#1B201C',
+        'surface-container': '#242B25',
+        'outline': '#525E54',
+        'outline-variant': '#252D26',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#2F1215',
+        'on-error-container': '#FCA5A5',
+        'success': '#22C55E',
+        'on-success': '#071A0E',
+        'success-container': '#132A19',
+        'on-success-container': '#86EFAC',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen">
+  <div class="flex min-h-screen">
+    <!-- Compact Icon-Rail Left Sidebar -->
+    <aside class="w-[72px] shrink-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col items-center justify-between py-gutter-md min-h-screen">
+      <div class="flex flex-col items-center gap-gutter-lg">
+        <a href="../dashboard/Dashboard.html" title="SPK-PSB SD Luqman Al-Hakim Surabaya" class="w-10 h-10 rounded-xl bg-surface-container-low border border-outline-variant flex items-center justify-center text-primary">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">school</span>
+        </a>
+        <nav aria-label="Menu Utama" class="flex flex-col items-center gap-2">
+          <a href="../dashboard/Dashboard.html" aria-label="Dashboard" title="Dashboard" class="w-10 h-10 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">grid_view</span>
+          </a>
+          <a href="../data-calon-siswa/DataCalonSiswa.html" aria-label="Data Calon Siswa" title="Data Calon Siswa" class="w-10 h-10 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
+          </a>
+          <a href="../data-calon-siswa/DataCalonSiswa.html#jadwal" aria-label="Jadwal Observasi" title="Jadwal Observasi" class="w-10 h-10 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
+          </a>
+          <a href="../master-kriteria/MasterKriteria.html" aria-label="Master Kriteria &amp; Bobot" title="Master Kriteria &amp; Bobot" class="w-10 h-10 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+          </a>
+          <a href="../perhitungan-smart/PerhitunganSmart.html" aria-current="page" aria-label="Perhitungan SMART" title="Perhitungan SMART" class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">calculate</span>
+          </a>
+          <a href="../hasil-ranking/HasilRanking.html" aria-label="Hasil Ranking &amp; Kelas" title="Hasil Ranking &amp; Kelas" class="w-10 h-10 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">leaderboard</span>
+          </a>
+        </nav>
+      </div>
+      <div class="flex flex-col items-center gap-2">
+        <a href="../login/Login.html" aria-label="Keluar Sistem" title="Keluar Sistem" class="w-10 h-10 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="h-[72px] px-gutter-lg flex items-center justify-between gap-gutter-md shrink-0">
+        <div class="flex flex-col">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Detail Perhitungan Metode SMART</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Matriks nilai konversi kriteria, normalisasi bobot, dan kalkulasi nilai utility akhir</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">event</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md whitespace-nowrap">TA 2026/2027</span>
+          </div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface">
+            <span class="w-6 h-6 rounded-md bg-primary text-on-primary flex items-center justify-center">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">AD</span>
+            </span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Administrator</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 px-gutter-lg pb-gutter-lg flex flex-col gap-gutter-md">
+        <!-- Top Formula Banner -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-11 h-11 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">functions</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Simple Multi-Attribute Rating Technique (SMART)</span>
+              <p data-design-text-token="title-lg" class="font-mono text-title-lg text-on-surface font-semibold">
+                Rumus Akhir SMART: u(ai) = Σ (wj × ui(ai))
+              </p>
+            </div>
+          </div>
+
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded-lg bg-primary text-on-primary hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-opacity duration-state-change shadow-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Hitung Ulang Semua Data</span>
+          </button>
+        </section>
+
+        <!-- Card 1: Matriks Nilai Kriteria & Normalisasi Bobot -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+          <header>
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Tabel 1: Matriks Nilai Kriteria &amp; Normalisasi Bobot</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Nilai konversi mentah sub-kriteria sebelum dikalikan bobot normalisasi Wj</p>
+          </header>
+
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="border border-outline-variant rounded-xl overflow-hidden overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-container-low border-b border-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-3 text-on-surface-variant">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Calon Siswa</span>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-3 text-on-surface-variant text-right">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">C1: Tes IQ (w=0.4)</span>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-3 text-on-surface-variant text-right">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">C2: Penghasilan (w=0.3)</span>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-3 text-on-surface-variant text-right">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">C3: Relasi (w=0.2)</span>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-3 text-on-surface-variant text-right">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">C4: Prestasi (w=0.1)</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <tr class="hover:bg-surface-container-low/60 transition-colors duration-state-change">
+                  <td class="px-gutter-md py-3.5 text-on-surface">
+                    <span data-design-text-token="body-md" class="font-body text-body-md font-medium">Calon Siswa 1</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">40</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">80</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">100</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">40</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-container-low/60 transition-colors duration-state-change">
+                  <td class="px-gutter-md py-3.5 text-on-surface">
+                    <span data-design-text-token="body-md" class="font-body text-body-md font-medium">Calon Siswa 2</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">100</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">100</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">50</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">100</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-container-low/60 transition-colors duration-state-change">
+                  <td class="px-gutter-md py-3.5 text-on-surface">
+                    <span data-design-text-token="body-md" class="font-body text-body-md font-medium">Calon Siswa 3</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">100</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">100</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">50</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">60</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-container-low/60 transition-colors duration-state-change">
+                  <td class="px-gutter-md py-3.5 text-on-surface">
+                    <span data-design-text-token="body-md" class="font-body text-body-md font-medium">Calon Siswa 4</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">20</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">100</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">50</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">100</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Card 2: Nilai Utility & Skor Akhir -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-md">
+            <div>
+              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Tabel 2: Nilai Utility &amp; Skor Akhir</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Hasil perkalian nilai utility masing-masing kriteria dengan bobot normalisasi</p>
+            </div>
+            <a href="../hasil-ranking/HasilRanking.html" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline shrink-0">Lihat Ranking &amp; Kelas</a>
+          </header>
+
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="border border-outline-variant rounded-xl overflow-hidden overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-container-low border-b border-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-3 text-on-surface-variant">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Calon Siswa</span>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-3 text-on-surface-variant text-right">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Utility C1</span>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-3 text-on-surface-variant text-right">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Utility C2</span>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-3 text-on-surface-variant text-right">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Utility C3</span>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-3 text-on-surface-variant text-right">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Utility C4</span>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-3 text-on-surface-variant text-right">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Total Nilai Akhir</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <tr class="bg-primary-container/45 hover:bg-primary-container/65 transition-colors duration-state-change">
+                  <td class="px-gutter-md py-3.5 text-on-surface">
+                    <span data-design-text-token="body-md" class="font-body text-body-md font-semibold">Calon Siswa 2</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">40.0</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">30.0</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">5.0</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">10.0</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="title-md" class="font-mono text-title-md font-bold text-primary">85.0</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-container-low/60 transition-colors duration-state-change">
+                  <td class="px-gutter-md py-3.5 text-on-surface">
+                    <span data-design-text-token="body-md" class="font-body text-body-md font-medium">Calon Siswa 3</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">32.0</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">30.0</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">5.0</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">3.6</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md font-semibold text-on-surface">70.6</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-container-low/60 transition-colors duration-state-change">
+                  <td class="px-gutter-md py-3.5 text-on-surface">
+                    <span data-design-text-token="body-md" class="font-body text-body-md font-medium">Calon Siswa 1</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">16.0</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">24.0</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">20.0</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">4.0</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md font-semibold text-on-surface">64.0</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-container-low/60 transition-colors duration-state-change">
+                  <td class="px-gutter-md py-3.5 text-on-surface">
+                    <span data-design-text-token="body-md" class="font-body text-body-md font-medium">Calon Siswa 4</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">1.6</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">30.0</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">5.0</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">4.0</span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 text-right tabular-nums">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md font-semibold text-on-surface">58.0</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>
