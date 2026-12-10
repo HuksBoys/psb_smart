@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
+import { DashboardChatbot } from '../components/DashboardChatbot';
 import { Icon } from '../components/Icon';
 import { useSpk } from '../context/SpkContext';
-import { ACADEMIC_YEAR_SHORT } from '../data/initialData';
+import { ACADEMIC_YEAR, ACADEMIC_YEAR_SHORT } from '../data/initialData';
 
 const DONUT_CIRCUMFERENCE = 2 * Math.PI * 44; // ~276.46
 
@@ -27,8 +28,15 @@ const CRITERION_STYLES = {
 type ClassKey = 'kelasA' | 'kelasB' | 'kelasC' | 'kelasD';
 
 export function DashboardPage() {
-  const { navigate, criteria, totalWeight, normalizedWeights, cohortStats, rankedStudents } =
-    useSpk();
+  const {
+    navigate,
+    criteria,
+    totalWeight,
+    normalizedWeights,
+    cohortStats,
+    rankedStudents,
+    settings,
+  } = useSpk();
 
   const [activeBar, setActiveBar] = useState<ClassKey>('kelasB');
   const [hoveredDonut, setHoveredDonut] = useState<ClassKey | null>(null);
@@ -93,7 +101,7 @@ export function DashboardPage() {
     const maxCount = Math.max(...items.map((i) => i.count), 1);
     return items.map((item) => ({
       ...item,
-      heightPct: Math.max(22, Math.round((item.count / maxCount) * 78)),
+      heightPct: item.count === 0 ? 14 : Math.max(24, Math.round((item.count / maxCount) * 78)),
     }));
   }, [cohortStats]);
 
@@ -116,15 +124,27 @@ export function DashboardPage() {
   const topCandidate = rankedStudents[0];
   const insights = useMemo(
     () => [
-      `${cohortStats.quotaPercentage}% kuota terpenuhi dengan ${cohortStats.totalObserved} calon siswa siap diranking menggunakan metode SMART.`,
-      `${cohortStats.dominantClass.label} mendominasi penempatan dengan ${cohortStats.dominantClass.count} siswa (${cohortStats.dominantClass.percentage}% dari total terobservasi).`,
+      `${cohortStats.quotaPercentage}% kuota terpenuhi (${cohortStats.totalRegistered} dari ${cohortStats.quota} kuota) dengan ${cohortStats.totalObserved} calon siswa siap diranking metode SMART.`,
+      cohortStats.totalObserved > 0
+        ? `${cohortStats.dominantClass.label} mendominasi penempatan dengan ${cohortStats.dominantClass.count} siswa (${cohortStats.dominantClass.percentage}% dari total terobservasi).`
+        : 'Belum ada calon siswa yang memiliki skor akhir SMART.',
       topCandidate
         ? `Peringkat #1 sementara diraih ${topCandidate.student.name} dengan skor akhir SMART ${topCandidate.totalScore?.toFixed(1)} (${topCandidate.classGroup}).`
         : 'Belum ada calon siswa yang selesai dinilai dengan metode SMART.',
-      `${cohortStats.pendingVerification} berkas calon siswa masih menunggu kelengkapan verifikasi sebelum sesi observasi berikutnya.`,
+      cohortStats.pendingVerification > 0
+        ? `${cohortStats.pendingVerification} berkas calon siswa masih menunggu kelengkapan verifikasi sebelum sesi observasi berikutnya.`
+        : 'Seluruh calon siswa terdaftar telah melengkapi verifikasi berkas.',
     ],
     [cohortStats, topCandidate]
   );
+
+  const shortAcademicYear = useMemo(() => {
+    const yr = settings.academicYear?.trim();
+    if (!yr) return ACADEMIC_YEAR_SHORT;
+    const match = yr.match(/(\d{4})\/(\d{4})/);
+    if (match) return `TA ${match[1].slice(2)}/${match[2].slice(2)}`;
+    return yr;
+  }, [settings.academicYear]);
 
   const activeDonutInfo = hoveredDonut
     ? classSlices.find((s) => s.key === hoveredDonut) ?? null
@@ -227,7 +247,10 @@ export function DashboardPage() {
           <article className="h-full bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-md">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-on-surface-variant">
-                <Icon name="verified" className="text-[16px]" />
+                <Icon
+                  name={isWeightValid ? 'verified' : 'cancel'}
+                  className={`text-[16px] ${isWeightValid ? '' : 'text-on-error-container'}`}
+                />
                 <span className="font-label text-label-md uppercase tracking-wider">
                   Status Bobot SMART
                 </span>
@@ -244,16 +267,20 @@ export function DashboardPage() {
             <div className="flex items-baseline gap-2.5 flex-wrap">
               <p
                 className={`font-headline text-headline-md tabular-nums whitespace-nowrap ${
-                  isWeightValid ? 'text-primary' : 'text-tertiary'
+                  isWeightValid ? 'text-primary' : 'text-on-error-container'
                 }`}
               >
-                {isWeightValid ? 'Valid 100%' : `Total ${totalWeight}%`}
+                {isWeightValid
+                  ? 'Valid 100%'
+                  : totalWeight > 100
+                  ? `Berlebih ${totalWeight}%`
+                  : `Kurang ${totalWeight}%`}
               </p>
               <span
                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md whitespace-nowrap ${
                   isWeightValid
                     ? 'bg-primary-container text-on-primary-container'
-                    : 'bg-tertiary-container text-on-tertiary-container'
+                    : 'bg-error-container text-on-error-container'
                 }`}
               >
                 <span className="font-label text-label-sm">
@@ -285,8 +312,8 @@ export function DashboardPage() {
 
             <div className="flex flex-col gap-2.5">
               {criteria.map((c) => {
-                const style = CRITERION_STYLES[c.accentTone];
-                const norm = normalizedWeights[c.key];
+                const style = CRITERION_STYLES[c.accentTone] ?? CRITERION_STYLES.primary;
+                const norm = normalizedWeights[c.key] ?? 0;
                 return (
                   <button
                     key={c.key}
@@ -333,7 +360,7 @@ export function DashboardPage() {
                 </p>
               </div>
               <span className="px-2.5 py-1 rounded-lg bg-primary text-on-primary shrink-0">
-                <span className="font-label text-label-sm">{ACADEMIC_YEAR_SHORT}</span>
+                <span className="font-label text-label-sm">{shortAcademicYear}</span>
               </span>
             </header>
 
@@ -476,11 +503,17 @@ export function DashboardPage() {
 
             <div className="px-3 py-2.5 rounded-lg bg-surface-container-low border border-outline-variant">
               <p className="font-body text-body-sm text-on-surface-variant">
-                {cohortStats.dominantClass.label} mendominasi penempatan sebesar{' '}
-                <span className="text-on-surface font-semibold tabular-nums">
-                  {cohortStats.dominantClass.percentage}%
-                </span>{' '}
-                dari total siswa terobservasi.
+                {cohortStats.totalObserved > 0 ? (
+                  <>
+                    {cohortStats.dominantClass.label} mendominasi penempatan sebesar{' '}
+                    <span className="text-on-surface font-semibold tabular-nums">
+                      {cohortStats.dominantClass.percentage}%
+                    </span>{' '}
+                    dari total siswa terobservasi.
+                  </>
+                ) : (
+                  'Belum ada siswa terobservasi yang masuk ke penempatan kelas.'
+                )}
               </p>
             </div>
           </article>
@@ -572,7 +605,7 @@ export function DashboardPage() {
               className="w-full text-left flex items-center justify-between gap-3 px-3.5 py-2 rounded-xl bg-surface-container-low border border-outline-variant hover:border-primary/40 transition-colors group"
             >
               <span className="font-body text-body-md text-on-surface-variant group-hover:text-on-surface transition-colors">
-                Lihat hasil perankingan akhir &amp; penempatan kelas TA 2026/2027
+                Lihat hasil perankingan akhir &amp; penempatan kelas {settings.academicYear || ACADEMIC_YEAR}
               </span>
               <span className="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0 group-hover:opacity-90 transition-opacity">
                 <Icon name="send" className="text-[18px]" />
@@ -580,6 +613,8 @@ export function DashboardPage() {
             </button>
           </article>
         </section>
+
+        <DashboardChatbot />
       </main>
   );
 }

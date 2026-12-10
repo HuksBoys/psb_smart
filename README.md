@@ -1,7 +1,7 @@
 # SPK-PSB SD Luqman Al-Hakim Surabaya
 
-**Versi:** `1.2.0`  
-**Status Penyimpanan Saat Ini:** Browser `localStorage` *(template konfigurasi Vercel & skema Aiven MySQL 8 sudah tersedia)*  
+**Versi:** `1.3.0`  
+**Status Penyimpanan:** Sinkronisasi **Aiven MySQL 8** (`/api/*` via `mysql2`) dengan *fallback* otomatis `localStorage` bila variabel database belum diatur  
 **Tahun Ajaran Default:** `TA 2026/2027` (Kuota: `120 Siswa`)
 
 Sistem Pendukung Keputusan (SPK) Penerimaan Siswa Baru berbasis metode **SMART (*Simple Multi-Attribute Rating Technique*)** untuk membantu panitia **SD Luqman Al-Hakim Surabaya** dalam mengelola verifikasi berkas digital, jadwal observasi, kalibrasi bobot kriteria, perhitungan nilai *utility*, hingga perankingan dan penempatan kelas (`Kelas A–D`) secara transparan dan terukur.
@@ -23,26 +23,25 @@ Sistem Pendukung Keputusan (SPK) Penerimaan Siswa Baru berbasis metode **SMART (
 ## Teknologi yang Digunakan
 
 - **Frontend:** React 19, TypeScript, Vite 8 (SPA)
+- **Backend & API:** Express + Serverless Function (`server.ts` untuk lokal & `api/index.ts` untuk Vercel)
+- **Database:** Aiven MySQL 8 (`mysql2/promise` dengan query berparameter & TLS/SSL `ca.pem`)
+- **Keamanan & Autentikasi:** *Hashing* kata sandi `scrypt` per-pengguna dan token sesi HMAC-SHA256 (`Authorization: Bearer`) di memori aplikasi
 - **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`) dengan token tema gelap (*dark obsidian* `#0D100E` & aksen *electric lime* `#9FE823`)
 - **Animasi:** Motion (`motion/react`) dengan dukungan otomatis `prefers-reduced-motion`
-- **State & Navigasi:** React Context API, *hash routing*, dan persistensi `localStorage`
+- **State & Navigasi:** React Context API, *hash routing*, dan sinkronisasi `/api/*` + *fallback* `localStorage`
 - **Tipografi & Ikon:** Plus Jakarta Sans, Inter, Spline Sans Mono, dan Material Symbols Outlined
-- **Kesiapan Database & Hosting:** Skema MySQL 8 (kompatibel Aiven `sql_require_primary_key = ON`) dan konfigurasi `vercel.json`
 
 ---
 
 ## Panduan Pengguna (User Manual)
 
-### 1. Halaman Masuk (*Multi-Role Login*)
-- Pilih peran melalui *role switcher* di bagian atas formulir:
-  - **Admin (`AD`)** — email default: `admin@luqmanalhakim.sch.id`
-  - **Staff Panitia PSB (`SP`)** — email default: `panitia.psb@luqmanalhakim.sch.id`
-- Kredensial demo sudah terisi otomatis pada mode pratinjau; klik ikon mata di kolom password untuk menampilkan/menyembunyikan kata sandi.
-- Centang **Ingat Saya** untuk menyimpan sesi di browser, lalu klik **Masuk ke Sistem**.
-- Klik **Lupa Password?** jika ingin membuka dialog permintaan reset kata sandi.
-- Untuk wali murid, klik **Cek Jadwal & Hasil Seleksi (Portal Orang Tua)** agar langsung menuju halaman hasil seleksi dalam mode baca saja (*read-only*).
-
-> **Tips:** Setelah masuk, klik lencana profil di pojok kanan atas (`Administrator` / `Staff Panitia PSB` / `Portal Orang Tua`) untuk mengganti peran dengan cepat, mereset data kembali ke kondisi awal (**Reset Data Awal**), atau keluar dari sistem (**Keluar Sistem**).
+### 1. Halaman Masuk (*Multi-Role Login & Aktivasi Admin Pertama*)
+- **Mode Database MySQL Aktif:**
+  - Saat pertama kali terhubung ke Aiven MySQL dan tabel `users` belum memiliki Admin (serta `ADMIN_PASSCODE` kosong), halaman masuk otomatis menampilkan formulir **Aktivasi Akun Administrator Pertama** untuk membuat email & kata sandi Admin (*minimal 8 karakter*).
+  - Setelah masuk sebagai **Administrator**, buka menu profil di pojok kanan atas → **Kelola Akun Staff** untuk membuat/memperbarui akun **Staff Panitia PSB** di database MySQL, atau klik **Sinkronkan Database** untuk menarik perubahan terbaru dari MySQL.
+- **Mode Pratinjau Lokal (tanpa `.env` MySQL):**
+  - Pilih peran **Admin (`AD`)** atau **Staff Panitia PSB (`SP`)**, lalu klik **Masuk ke Sistem** (data tersimpan di `localStorage`).
+- **Portal Orang Tua:** Klik **Cek Jadwal & Hasil Seleksi (Portal Orang Tua)** untuk melihat jadwal observasi, skor SMART, dan penempatan kelas dalam mode baca saja (*read-only*, tersinkron ke `/api/public/ranking` saat MySQL aktif).
 
 ### 2. Dashboard
 - **4 Kartu KPI Utama:** Menampilkan *Total Pendaftar* (`108 / 120 Kuota`), *Sudah Observasi* (`96 Siswa`), *Verifikasi Berkas* (`12 Siswa`), dan *Status Bobot SMART* (`Valid 100%`). Klik tombol panah hijau (`↗`) di sudut kartu untuk langsung menuju halaman terkait.
@@ -134,7 +133,7 @@ npm run preview  # Pratinjau hasil build produksi
 
 Untuk pengembangan **lokal**, selain variabel database MySQL, cukup isi:
 - `APP_URL=http://localhost:3000`
-- `VITE_API_BASE_URL=` *(biarkan kosong jika frontend dan `/api` berjalan di origin yang sama)*
+- `VITE_API_BASE_URL=/api` *(same-origin dengan Express server di port `3000`)*
 
 ---
 
@@ -164,14 +163,15 @@ Untuk pengembangan **lokal**, selain variabel database MySQL, cukup isi:
    - `MYSQL_SSL_MODE` — `REQUIRED`
    - `MYSQL_SSL_CA_BASE64` — hasil encode `ca.pem` satu baris
    - `MYSQL_CONNECTION_LIMIT` — disarankan `5` untuk fungsi *serverless*
-   - `VITE_API_BASE_URL` — biarkan kosong untuk *same-origin* `/api`
+   - `ADMIN_PASSCODE` *(opsional)* — jika kosong, gunakan alur **Aktivasi Akun Administrator Pertama** langsung di halaman login
+   - `VITE_API_BASE_URL` — isi `/api` untuk rute *same-origin* ke fungsi serverless `/api/index.ts`
 
 4. **Catatan Keamanan**
    - Jangan pernah mem-push file `.env` asli ke Git (`.env*` sudah diabaikan di `.gitignore`).
-   - Jangan menambahkan awalan `VITE_` pada kredensial database agar tidak ikut ter-bundle ke browser.
-   - Simpan password pengguna di tabel `users` hanya dalam bentuk *hash* (`scrypt`/`bcrypt`), bukan teks polos.
+   - Jangan menambahkan awalan `VITE_` pada kredensial database atau `ADMIN_PASSCODE` agar tidak ikut ter-bundle ke browser.
+   - Password pengguna di tabel `users` disimpan menggunakan *hash* `scrypt` per-pengguna dan token sesi ditangani di memori aplikasi.
 
-> **Catatan Integrasi:** Versi `1.2.0` menjalankan frontend dengan penyimpanan `localStorage` agar dapat langsung dioperasikan. Untuk membaca dan menulis langsung ke Aiven MySQL di produksi, tambahkan endpoint backend `/api/*` berbasis `mysql2` dengan query berparameter dan autentikasi sisi server.
+> **Sinkronisasi Aktif (`v1.3.0`):** Seluruh perubahan pada *Data Calon Siswa*, *Verifikasi Berkas*, *Jadwal Observasi*, *Master Kriteria & Bobot*, *Hitung Ulang SMART*, dan *Notifikasi* otomatis dibaca dan disimpan ke **Aiven MySQL 8** melalui rute `/api/*`.
 
 ---
 
@@ -179,7 +179,15 @@ Untuk pengembangan **lokal**, selain variabel database MySQL, cukup isi:
 
 ```text
 ├── .env.example                 # Template environment Vercel & Aiven MySQL (tanpa rahasia)
-├── vercel.json                  # Konfigurasi build Vite & SPA rewrite (mengecualikan /api/*)
+├── vercel.json                  # Konfigurasi build Vite, rewrite /api/* ke Serverless, & SPA fallback
+├── server.ts                    # Server full-stack Express + Vite (lokal & produksi)
+├── api/
+│   └── index.ts                 # Entry point Vercel Serverless Function untuk /api/*
+├── server/
+│   ├── apiRouter.ts             # Endpoint REST /api/* (auth, state, criteria, students, smart)
+│   ├── auth.ts                  # Hashing scrypt, token HMAC-SHA256, & middleware otorisasi
+│   ├── db.ts                    # Pool koneksi mysql2/promise + dukungan SSL ca.pem Aiven
+│   └── smartRepo.ts             # Query berparameter MySQL & transaksi kalkulasi SMART
 ├── database/
 │   └── schema.sql               # Skema MySQL 8 (Aiven-ready) + data seed SMART awal
 ├── index.html                   # Entry point HTML, metadata SEO & Google Fonts
@@ -215,6 +223,17 @@ Untuk pengembangan **lokal**, selain variabel database MySQL, cukup isi:
 ## Riwayat Perubahan (Changelog)
 
 Format penomoran mengikuti *Semantic Versioning* (`MAJOR.MINOR.PATCH`).
+
+### `[1.3.0]` — 2026-12-10
+**Ditambahkan & Disinkronkan**
+- Menambahkan backend API lengkap (`/api/*`) di `server/apiRouter.ts`, `server/db.ts`, `server/auth.ts`, dan `server/smartRepo.ts` berbasis `mysql2/promise` yang tersinkron langsung dengan skema **Aiven MySQL 8** (`users`, `criteria`, `sub_criteria`, `students`, `app_settings`, `notifications`).
+- Menambahkan entry point *full-stack* `server.ts` (Express + Vite di port `3000`) serta fungsi *serverless* Vercel `api/index.ts` dan pemetaan `/api/(.*)` di `vercel.json`.
+- Menambahkan alur **Aktivasi Akun Administrator Pertama** (`POST /api/auth/setup`), autentikasi *hashing* `scrypt` + token Bearer HMAC-SHA256 di memori aplikasi, pengelolaan akun **Staff Panitia PSB** khusus Admin (`POST /api/admin/staff`), tombol **Sinkronkan Database**, dan aksi **Hapus** calon siswa dengan konfirmasi dua langkah.
+- Menjaga *fallback* otomatis ke `localStorage` ketika aplikasi dijalankan tanpa variabel MySQL, serta mendukung nilai `VITE_API_BASE_URL=/api`.
+
+### `[1.2.1]` — 2026-12-07
+**Diperbaiki**
+- Memperbarui `devDependencies.esbuild` dari `^0.25.0` menjadi `^0.27.0` di `package.json` untuk mengatasi konflik `npm ERESOLVE` (*peerOptional dependency*) dengan `vite@8.4.x` saat proses build di Vercel sekaligus selaras dengan `tsx@4.21.0`.
 
 ### `[1.2.0]` — 2026-12-07
 **Ditambahkan & Diperbarui**

@@ -27,8 +27,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'dashboard', label: 'Dashboard', icon: 'grid_view' },
-  { id: 'students', label: 'Data Calon Siswa', icon: 'group' },
-  { id: 'schedule', label: 'Jadwal Observasi', icon: 'calendar_month' },
+  { id: 'students', label: 'Data Siswa & Jadwal', icon: 'group' },
   { id: 'criteria', label: 'Master Kriteria & Bobot', icon: 'tune' },
   { id: 'smart', label: 'Perhitungan SMART', icon: 'calculate' },
   { id: 'ranking', label: 'Hasil Ranking & Kelas', icon: 'leaderboard' },
@@ -52,6 +51,11 @@ export function AppShell({
     navDirection,
     navigate,
     session,
+    dbStatus,
+    saving,
+    settings,
+    syncWithDatabase,
+    createStaffAccount,
     logout,
     switchRole,
     computedStudents,
@@ -75,6 +79,11 @@ export function AppShell({
   const [notifOpen, setNotifOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [staffModalOpen, setStaffModalOpen] = useState(false);
+  const [staffEmail, setStaffEmail] = useState('panitia.psb@luqmanalhakim.sch.id');
+  const [staffName, setStaffName] = useState('Staff Panitia PSB');
+  const [staffPassword, setStaffPassword] = useState('');
+  const [staffError, setStaffError] = useState('');
 
   const searchRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
@@ -129,70 +138,72 @@ export function AppShell({
 
   return (
     <div className="flex min-h-screen bg-surface text-on-surface font-body">
-      {/* Compact Icon-Rail Left Sidebar (Desktop) */}
-      <aside className="no-print hidden md:flex w-[72px] shrink-0 bg-surface-container-lowest border-r border-outline-variant flex-col items-center justify-between py-gutter-md min-h-screen sticky top-0 h-screen z-30">
-        <div className="flex flex-col items-center gap-gutter-lg">
-          {/* School Brand Mark */}
-          <button
-            type="button"
-            onClick={() => handleSelectNav(isParent ? 'ranking' : 'dashboard')}
-            title={`SPK-PSB ${SCHOOL_NAME}`}
-            aria-label={`SPK-PSB ${SCHOOL_NAME}`}
-            className="w-10 h-10 rounded-xl bg-surface-container-low border border-outline-variant flex items-center justify-center text-primary hover:border-primary/50 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <Icon name="school" filled className="text-[22px]" />
-          </button>
+      {/* Compact Icon-Rail Left Sidebar (Desktop - Internal Staff/Admin Only) */}
+      {!isParent && (
+        <aside className="no-print hidden md:flex w-[72px] shrink-0 bg-surface-container-lowest border-r border-outline-variant flex-col items-center justify-between py-gutter-md min-h-screen sticky top-0 h-screen z-30">
+          <div className="flex flex-col items-center gap-gutter-lg">
+            {/* School Brand Mark */}
+            <button
+              type="button"
+              onClick={() => handleSelectNav('dashboard')}
+              title={`SPK-PSB ${settings.schoolName || SCHOOL_NAME}`}
+              aria-label={`SPK-PSB ${settings.schoolName || SCHOOL_NAME}`}
+              className="w-10 h-10 rounded-xl bg-surface-container-low border border-outline-variant flex items-center justify-center text-primary hover:border-primary/50 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <Icon name="school" filled className="text-[22px]" />
+            </button>
 
-          {/* Navigation Icon Rail */}
-          <nav aria-label="Menu Utama" className="flex flex-col items-center gap-2">
-            {visibleNavItems.map((item) => {
-              const isActive = route === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleSelectNav(item.id)}
-                  aria-current={isActive ? 'page' : undefined}
-                  aria-label={item.label}
-                  title={item.label}
-                  className={
-                    isActive
-                      ? 'relative w-10 h-10 rounded-xl text-on-primary flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
-                      : 'relative w-10 h-10 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
-                  }
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="sidebar-active-pill"
-                      transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                      className="absolute inset-0 rounded-xl bg-primary shadow-sm"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <Icon name={item.icon} filled={isActive} className="relative z-10 text-[20px]" />
-                </button>
-              );
-            })}
-          </nav>
-        </div>
+            {/* Navigation Icon Rail */}
+            <nav aria-label="Menu Utama" className="flex flex-col items-center gap-2">
+              {visibleNavItems.map((item) => {
+                const isActive = route === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleSelectNav(item.id)}
+                    aria-current={isActive ? 'page' : undefined}
+                    aria-label={item.label}
+                    title={item.label}
+                    className={
+                      isActive
+                        ? 'relative w-10 h-10 rounded-xl text-on-primary flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
+                        : 'relative w-10 h-10 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
+                    }
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="sidebar-active-pill"
+                        transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                        className="absolute inset-0 rounded-xl bg-primary shadow-sm"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <Icon name={item.icon} filled={isActive} className="relative z-10 text-[20px]" />
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
 
-        {/* Bottom Sign Out */}
-        <div className="flex flex-col items-center gap-2">
-          <button
-            type="button"
-            onClick={logout}
-            aria-label={isParent ? 'Kembali ke Halaman Masuk' : 'Keluar Sistem'}
-            title={isParent ? 'Kembali ke Halaman Masuk' : 'Keluar Sistem'}
-            className="w-10 h-10 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <Icon name="logout" className="text-[20px]" />
-          </button>
-        </div>
-      </aside>
+          {/* Bottom Sign Out */}
+          <div className="flex flex-col items-center gap-2">
+            <button
+              type="button"
+              onClick={logout}
+              aria-label="Keluar Sistem"
+              title="Keluar Sistem"
+              className="w-10 h-10 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <Icon name="logout" className="text-[20px]" />
+            </button>
+          </div>
+        </aside>
+      )}
 
-      {/* Mobile Drawer Overlay */}
+      {/* Mobile Drawer Overlay (Internal Staff/Admin Only) */}
       <AnimatePresence>
-        {mobileNavOpen && (
+        {!isParent && mobileNavOpen && (
           <div className="no-print fixed inset-0 z-50 md:hidden flex">
             <motion.div
               initial={{ opacity: 0 }}
@@ -287,14 +298,20 @@ export function AppShell({
         {/* Top Bar */}
         <header className="no-print min-h-[72px] px-4 sm:px-gutter-lg py-3 flex items-center justify-between gap-gutter-md shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <button
-              type="button"
-              onClick={() => setMobileNavOpen(true)}
-              aria-label="Buka menu navigasi"
-              className="md:hidden w-10 h-10 rounded-xl bg-surface-container-lowest border border-outline-variant flex items-center justify-center text-on-surface shrink-0"
-            >
-              <Icon name="menu" className="text-[20px]" />
-            </button>
+            {isParent ? (
+              <div className="w-10 h-10 rounded-xl bg-surface-container-lowest border border-outline-variant flex items-center justify-center text-primary shrink-0">
+                <Icon name="school" filled className="text-[20px]" />
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setMobileNavOpen(true)}
+                aria-label="Buka menu navigasi"
+                className="md:hidden w-10 h-10 rounded-xl bg-surface-container-lowest border border-outline-variant flex items-center justify-center text-on-surface shrink-0"
+              >
+                <Icon name="menu" className="text-[20px]" />
+              </button>
+            )}
             <div className="min-w-0 overflow-hidden">
               <AnimatePresence mode="wait" initial={false} custom={navDirection}>
                 <motion.div
@@ -422,7 +439,7 @@ export function AppShell({
             <div className="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface">
               <Icon name="event" className="text-[16px] text-primary" />
               <span className="font-label text-label-md whitespace-nowrap">
-                {ACADEMIC_YEAR}
+                {settings.academicYear || ACADEMIC_YEAR}
               </span>
             </div>
 
@@ -492,92 +509,142 @@ export function AppShell({
               </div>
             )}
 
-            {/* Active Role Badge & Menu */}
-            <div ref={userRef} className="relative">
-              <button
-                type="button"
-                onClick={() => setUserMenuOpen((prev) => !prev)}
-                aria-expanded={userMenuOpen}
-                className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant hover:border-outline text-on-surface transition-colors"
-              >
-                <span className="w-6 h-6 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
-                  <span className="font-label text-label-sm">{activeSession.initials}</span>
+            {/* Active Role Badge & Menu (Locked to read-only badge + Kembali ke Login for Portal Orang Tua) */}
+            {isParent ? (
+              <div className="flex items-center gap-2">
+                <span className="hidden sm:inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface">
+                  <span className="w-6 h-6 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+                    <span className="font-label text-label-sm">OT</span>
+                  </span>
+                  <span className="font-label text-label-md whitespace-nowrap">
+                    Portal Orang Tua
+                  </span>
                 </span>
-                <span className="hidden sm:inline font-label text-label-md whitespace-nowrap">
-                  {activeSession.displayName}
-                </span>
-              </button>
+                <button
+                  type="button"
+                  onClick={logout}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors whitespace-nowrap"
+                >
+                  <Icon name="arrow_back" className="text-[16px]" />
+                  <span className="font-label text-label-md">Kembali ke Login</span>
+                </button>
+              </div>
+            ) : (
+              <div ref={userRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setUserMenuOpen((prev) => !prev)}
+                  aria-expanded={userMenuOpen}
+                  className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant hover:border-outline text-on-surface transition-colors"
+                >
+                  <span className="w-6 h-6 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+                    <span className="font-label text-label-sm">{activeSession.initials}</span>
+                  </span>
+                  <span className="hidden sm:inline font-label text-label-md whitespace-nowrap">
+                    {activeSession.displayName}
+                  </span>
+                </button>
 
-              {userMenuOpen && (
-                <div className="absolute right-0 mt-2 w-60 rounded-xl bg-surface-container-lowest border border-outline-variant shadow-xl p-2 z-40 flex flex-col gap-1">
-                  <div className="px-2.5 py-2 border-b border-outline-variant">
-                    <p className="font-label text-label-md text-on-surface">
-                      {activeSession.displayName}
-                    </p>
-                    <p className="font-body text-body-sm text-on-surface-variant truncate">
-                      {activeSession.email}
-                    </p>
-                  </div>
+                {userMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-60 rounded-xl bg-surface-container-lowest border border-outline-variant shadow-xl p-2 z-40 flex flex-col gap-1">
+                    <div className="px-2.5 py-2 border-b border-outline-variant">
+                      <p className="font-label text-label-md text-on-surface">
+                        {activeSession.displayName}
+                      </p>
+                      <p className="font-body text-body-sm text-on-surface-variant truncate">
+                        {activeSession.email}
+                      </p>
+                    </div>
 
-                  <p className="px-2.5 pt-1.5 pb-0.5 font-label text-label-sm text-on-surface-variant">
-                    Ganti Peran
-                  </p>
-                  {(['admin', 'staff', 'parent'] as UserRole[]).map((roleOption) => {
-                    const labels: Record<UserRole, string> = {
-                      admin: 'Administrator',
-                      staff: 'Staff Panitia PSB',
-                      parent: 'Portal Orang Tua',
-                    };
-                    const active = activeSession.role === roleOption;
-                    return (
+                    <p className="px-2.5 pt-1.5 pb-0.5 font-label text-label-sm text-on-surface-variant">
+                      Ganti Peran
+                    </p>
+                    {(['admin', 'staff', 'parent'] as UserRole[]).map((roleOption) => {
+                      const labels: Record<UserRole, string> = {
+                        admin: 'Administrator',
+                        staff: 'Staff Panitia PSB',
+                        parent: 'Portal Orang Tua',
+                      };
+                      const active = activeSession.role === roleOption;
+                      return (
+                        <button
+                          key={roleOption}
+                          type="button"
+                          onClick={() => {
+                            switchRole(roleOption);
+                            setUserMenuOpen(false);
+                          }}
+                          className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg font-body text-body-sm transition-colors ${
+                            active
+                              ? 'bg-primary-container text-on-primary-container font-medium'
+                              : 'text-on-surface hover:bg-surface-container-low'
+                          }`}
+                        >
+                          <span>{labels[roleOption]}</span>
+                          {active && <Icon name="check" className="text-[16px]" />}
+                        </button>
+                      );
+                    })}
+
+                    <div className="mt-1 pt-1 border-t border-outline-variant flex flex-col gap-1">
+                      {dbStatus.dbConnected && (
+                        <button
+                          type="button"
+                          disabled={dbStatus.syncing}
+                          onClick={() => {
+                            setUserMenuOpen(false);
+                            void syncWithDatabase(false);
+                          }}
+                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg font-body text-body-sm text-on-surface hover:bg-surface-container-low transition-colors disabled:opacity-60"
+                        >
+                          <Icon name="sync" className="text-[16px] text-primary" />
+                          <span>{dbStatus.syncing ? 'Menyinkronkan...' : 'Sinkronkan Database'}</span>
+                        </button>
+                      )}
+                      {dbStatus.dbConnected && activeSession.role === 'admin' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setUserMenuOpen(false);
+                            setStaffError('');
+                            setStaffPassword('');
+                            setStaffModalOpen(true);
+                          }}
+                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg font-body text-body-sm text-on-surface hover:bg-surface-container-low transition-colors"
+                        >
+                          <Icon name="manage_accounts" className="text-[16px] text-primary" />
+                          <span>Kelola Akun Staff</span>
+                        </button>
+                      )}
+                      {!dbStatus.dbConnected && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            resetDemoData();
+                            setUserMenuOpen(false);
+                          }}
+                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg font-body text-body-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors"
+                        >
+                          <Icon name="restart_alt" className="text-[16px]" />
+                          <span>Reset Data Awal</span>
+                        </button>
+                      )}
                       <button
-                        key={roleOption}
                         type="button"
                         onClick={() => {
-                          switchRole(roleOption);
                           setUserMenuOpen(false);
+                          logout();
                         }}
-                        className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg font-body text-body-sm transition-colors ${
-                          active
-                            ? 'bg-primary-container text-on-primary-container font-medium'
-                            : 'text-on-surface hover:bg-surface-container-low'
-                        }`}
+                        className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg font-body text-body-sm text-on-error-container hover:bg-error-container transition-colors"
                       >
-                        <span>{labels[roleOption]}</span>
-                        {active && <Icon name="check" className="text-[16px]" />}
+                        <Icon name="logout" className="text-[16px]" />
+                        <span>Keluar Sistem</span>
                       </button>
-                    );
-                  })}
-
-                  <div className="mt-1 pt-1 border-t border-outline-variant flex flex-col gap-1">
-                    {!isParent && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          resetDemoData();
-                          setUserMenuOpen(false);
-                        }}
-                        className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg font-body text-body-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors"
-                      >
-                        <Icon name="restart_alt" className="text-[16px]" />
-                        <span>Reset Data Awal</span>
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setUserMenuOpen(false);
-                        logout();
-                      }}
-                      className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg font-body text-body-sm text-on-error-container hover:bg-error-container transition-colors"
-                    >
-                      <Icon name="logout" className="text-[16px]" />
-                      <span>Keluar Sistem</span>
-                    </button>
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
+                )}
+              </div>
+            )}
           </div>
         </header>
 
@@ -599,6 +666,132 @@ export function AppShell({
           </AnimatePresence>
         </div>
       </div>
+
+      {/* Admin-Only Staff Account Modal */}
+      {staffModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="staff-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        >
+          <div
+            className="fixed inset-0 bg-black/70"
+            onClick={() => setStaffModalOpen(false)}
+            aria-hidden="true"
+          />
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!staffEmail.trim() || !staffEmail.includes('@')) {
+                setStaffError('Masukkan alamat email staff yang valid.');
+                return;
+              }
+              if (staffPassword.length < 8) {
+                setStaffError('Kata sandi staff minimal 8 karakter.');
+                return;
+              }
+              setStaffError('');
+              const res = await createStaffAccount(
+                staffEmail.trim(),
+                staffPassword,
+                staffName.trim()
+              );
+              if (res.ok) {
+                setStaffModalOpen(false);
+                setStaffPassword('');
+              } else {
+                setStaffError(res.error || 'Gagal menyimpan akun staff.');
+              }
+            }}
+            className="relative z-10 w-full max-w-md rounded-xl bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md shadow-xl"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 id="staff-modal-title" className="font-headline text-title-lg text-on-surface">
+                  Kelola Akun Staff Panitia PSB
+                </h2>
+                <p className="font-body text-body-sm text-on-surface-variant mt-0.5">
+                  Buat atau perbarui akun masuk Staff Panitia PSB langsung di database MySQL.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setStaffModalOpen(false)}
+                aria-label="Tutup dialog"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"
+              >
+                <Icon name="close" className="text-[18px]" />
+              </button>
+            </div>
+
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-label-md text-on-surface">Nama Tampilan</span>
+              <input
+                type="text"
+                required
+                value={staffName}
+                onChange={(e) => setStaffName(e.target.value)}
+                placeholder="Staff Panitia PSB"
+                className="w-full rounded-lg border border-outline-variant bg-surface-container-low px-3.5 py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
+              />
+            </label>
+
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-label-md text-on-surface">Email Staff</span>
+              <input
+                type="email"
+                required
+                value={staffEmail}
+                onChange={(e) => setStaffEmail(e.target.value)}
+                placeholder="panitia.psb@luqmanalhakim.sch.id"
+                className="w-full rounded-lg border border-outline-variant bg-surface-container-low px-3.5 py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
+              />
+            </label>
+
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-label-md text-on-surface">
+                Password Baru (min. 8 karakter)
+              </span>
+              <input
+                type="password"
+                required
+                value={staffPassword}
+                onChange={(e) => setStaffPassword(e.target.value)}
+                placeholder="Masukkan kata sandi staff"
+                className="w-full rounded-lg border border-outline-variant bg-surface-container-low px-3.5 py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
+              />
+            </label>
+
+            {staffError && (
+              <div
+                role="alert"
+                className="flex items-center gap-2 px-3 py-2 rounded-lg bg-error-container text-on-error-container text-body-sm"
+              >
+                <Icon name="error" className="text-[16px] shrink-0" />
+                <span>{staffError}</span>
+              </div>
+            )}
+
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setStaffModalOpen(false)}
+                className="px-4 py-2 rounded-lg bg-surface-container-low border border-outline-variant font-label text-label-md text-on-surface hover:bg-surface-container transition-colors"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className="px-4 py-2 rounded-lg bg-primary text-on-primary font-label text-label-md hover:opacity-95 disabled:opacity-60 transition-opacity"
+              >
+                {saving ? 'Menyimpan...' : 'Simpan Akun Staff'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

@@ -5,7 +5,6 @@ import { useSpk } from '../context/SpkContext';
 import type { CriterionKey, SubCriterion } from '../types/spk';
 import { getToneBadgeClasses } from '../utils/smart';
 
-const TAB_ORDER: CriterionKey[] = ['c1', 'c2', 'c3', 'c4'];
 const TAB_EASE = [0.22, 1, 0.36, 1] as const;
 
 const tabSlideVariants = {
@@ -18,6 +17,9 @@ export function MasterKriteriaPage() {
   const {
     criteria,
     totalWeight,
+    saving,
+    addCriterion,
+    deleteCriterion,
     updateCriterionWeight,
     addSubCriterion,
     updateSubCriterion,
@@ -25,13 +27,21 @@ export function MasterKriteriaPage() {
     pushToast,
   } = useSpk();
 
-  const [activeKey, setActiveKey] = useState<CriterionKey>('c1');
+  const [activeKey, setActiveKey] = useState<CriterionKey>(() => criteria[0]?.key ?? 'c1');
   const [tabDir, setTabDir] = useState<1 | -1>(1);
   const activeCriterion = criteria.find((c) => c.key === activeKey) ?? criteria[0];
 
+  useEffect(() => {
+    if (!criteria.some((c) => c.key === activeKey) && criteria[0]) {
+      setActiveKey(criteria[0].key);
+    }
+  }, [criteria, activeKey]);
+
   const handleSelectTab = (nextKey: CriterionKey) => {
     if (nextKey === activeKey) return;
-    setTabDir(TAB_ORDER.indexOf(nextKey) >= TAB_ORDER.indexOf(activeKey) ? 1 : -1);
+    const nextIdx = criteria.findIndex((c) => c.key === nextKey);
+    const currIdx = criteria.findIndex((c) => c.key === activeKey);
+    setTabDir(nextIdx >= currIdx ? 1 : -1);
     setActiveKey(nextKey);
   };
 
@@ -44,9 +54,21 @@ export function MasterKriteriaPage() {
   const [editLabel, setEditLabel] = useState('');
   const [editScore, setEditScore] = useState('');
 
+  // Add new criterion modal state
+  const [showAddCriterion, setShowAddCriterion] = useState(false);
+  const [critName, setCritName] = useState('');
+  const [critShortName, setCritShortName] = useState('');
+  const [critWeight, setCritWeight] = useState('');
+  const [critDefaultSubLabel, setCritDefaultSubLabel] = useState('Sangat Baik');
+  const [critDefaultSubScore, setCritDefaultSubScore] = useState('100');
+
+  // Two-click delete confirmation for active criterion
+  const [confirmDeleteCritKey, setConfirmDeleteCritKey] = useState<CriterionKey | null>(null);
+
   // Keep weight input synced when switching tabs or resetting demo data
   useEffect(() => {
     setWeightInput(`${activeCriterion.weight}%`);
+    setConfirmDeleteCritKey(null);
   }, [activeCriterion.key, activeCriterion.weight]);
 
   const handleSaveWeight = (e: React.FormEvent) => {
@@ -60,6 +82,52 @@ export function MasterKriteriaPage() {
       return;
     }
     updateCriterionWeight(activeCriterion.key, numeric);
+  };
+
+  const handleCreateCriterion = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const numericWeight = parseFloat(critWeight.replace('%', '').replace(',', '.').trim());
+    const numericSubScore = Number(critDefaultSubScore);
+
+    if (!critName.trim()) {
+      pushToast({
+        tone: 'error',
+        message: 'Nama kriteria wajib diisi terlebih dahulu.',
+      });
+      return;
+    }
+    if (Number.isNaN(numericWeight) || numericWeight < 0 || numericWeight > 100) {
+      pushToast({
+        tone: 'error',
+        message: 'Bobot awal kriteria harus berada di rentang 0 hingga 100%.',
+      });
+      return;
+    }
+    if (!critDefaultSubLabel.trim() || Number.isNaN(numericSubScore) || numericSubScore < 1 || numericSubScore > 100) {
+      pushToast({
+        tone: 'error',
+        message: 'Sub-kriteria awal wajib diisi dengan nilai konversi 1–100.',
+      });
+      return;
+    }
+
+    const createdKey = await addCriterion({
+      name: critName.trim(),
+      shortName: critShortName.trim() || undefined,
+      weight: numericWeight,
+      defaultSubLabel: critDefaultSubLabel.trim(),
+      defaultSubScore: numericSubScore,
+    });
+
+    if (createdKey) {
+      setShowAddCriterion(false);
+      setCritName('');
+      setCritShortName('');
+      setCritWeight('');
+      setCritDefaultSubLabel('Sangat Baik');
+      setCritDefaultSubScore('100');
+      handleSelectTab(createdKey);
+    }
   };
 
   const handleAddSub = (e: React.FormEvent) => {
@@ -117,11 +185,18 @@ export function MasterKriteriaPage() {
   };
 
   const isWeightValid = totalWeight === 100;
+  const isOverWeight = totalWeight > 100;
+  const weightDiff = Math.round(Math.abs(totalWeight - 100) * 10) / 10;
+
+  const previewWeightVal = parseFloat(critWeight.replace('%', '').replace(',', '.').trim());
+  const projectedTotal = Number.isNaN(previewWeightVal)
+    ? totalWeight
+    : Math.round((totalWeight + previewWeightVal) * 10) / 10;
 
   return (
     <>
       <main className="flex-1 px-4 sm:px-gutter-lg pb-gutter-lg flex flex-col gap-gutter-md">
-        {/* Top Horizontal Tabs + Total Bobot Pill */}
+        {/* Top Horizontal Tabs + Add Criterion Button + Total Bobot Pill */}
         <section className="flex flex-wrap items-center justify-between gap-gutter-md bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-md">
           <div role="tablist" aria-label="Kriteria SMART" className="flex flex-wrap items-center gap-2">
             {criteria.map((c) => {
@@ -159,6 +234,15 @@ export function MasterKriteriaPage() {
                 </button>
               );
             })}
+
+            <button
+              type="button"
+              onClick={() => setShowAddCriterion(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-dashed border-primary/50 bg-primary-container/30 text-on-primary-container hover:bg-primary-container/60 transition-colors duration-state-change whitespace-nowrap"
+            >
+              <Icon name="add_circle" className="text-[16px]" />
+              <span className="font-label text-label-md">Tambah Kriteria</span>
+            </button>
           </div>
 
           <span
@@ -166,16 +250,20 @@ export function MasterKriteriaPage() {
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full shrink-0 whitespace-nowrap ${
               isWeightValid
                 ? 'bg-success-container text-on-success-container'
-                : 'bg-tertiary-container text-on-tertiary-container'
+                : 'bg-error-container text-on-error-container'
             }`}
           >
             <Icon
-              name={isWeightValid ? 'check_circle' : 'warning'}
+              name={isWeightValid ? 'check_circle' : 'cancel'}
               filled
               className="text-[16px]"
             />
             <span className="font-label text-label-md tabular-nums">
-              Total Bobot: {totalWeight}%
+              {isWeightValid
+                ? 'Total Bobot: 100%'
+                : isOverWeight
+                ? `Bobot Berlebih: ${totalWeight}% (+${weightDiff}%)`
+                : `Bobot Kurang: ${totalWeight}% (-${weightDiff}%)`}
             </span>
           </span>
         </section>
@@ -292,13 +380,44 @@ export function MasterKriteriaPage() {
           <div className="lg:col-span-4 flex flex-col gap-gutter-md">
             {/* Top Card: Pengaturan Bobot Kriteria */}
             <article className="bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
-              <header>
-                <h2 className="font-headline text-title-lg text-on-surface">
-                  Pengaturan Bobot Kriteria
-                </h2>
-                <p className="font-body text-body-sm text-on-surface-variant">
-                  Kriteria aktif: {activeCriterion.name}
-                </p>
+              <header className="flex items-start justify-between gap-2">
+                <div>
+                  <h2 className="font-headline text-title-lg text-on-surface">
+                    Pengaturan Bobot Kriteria
+                  </h2>
+                  <p className="font-body text-body-sm text-on-surface-variant">
+                    Kriteria aktif: {activeCriterion.code} · {activeCriterion.name}
+                  </p>
+                </div>
+                {criteria.length > 1 && (
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={async () => {
+                      if (confirmDeleteCritKey !== activeCriterion.key) {
+                        setConfirmDeleteCritKey(activeCriterion.key);
+                        return;
+                      }
+                      setConfirmDeleteCritKey(null);
+                      await deleteCriterion(activeCriterion.key);
+                    }}
+                    title={
+                      confirmDeleteCritKey === activeCriterion.key
+                        ? 'Klik sekali lagi untuk menghapus kriteria ini'
+                        : `Hapus kriteria ${activeCriterion.code}`
+                    }
+                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
+                      confirmDeleteCritKey === activeCriterion.key
+                        ? 'bg-error-container border-error/40 text-on-error-container'
+                        : 'bg-surface-container-low border-outline-variant text-on-surface-variant hover:text-on-error-container hover:border-error/40'
+                    }`}
+                  >
+                    <Icon name="delete" className="text-[15px]" />
+                    <span className="font-label text-label-sm">
+                      {confirmDeleteCritKey === activeCriterion.key ? 'Yakin Hapus?' : 'Hapus'}
+                    </span>
+                  </button>
+                )}
               </header>
 
               <form onSubmit={handleSaveWeight} className="flex flex-col gap-gutter-md">
@@ -456,6 +575,158 @@ export function MasterKriteriaPage() {
                 className="px-4 py-2 rounded-lg bg-primary text-on-primary font-label text-label-md hover:opacity-95 transition-opacity"
               >
                 Simpan Perubahan
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Add Criterion Modal */}
+      {showAddCriterion && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="add-criterion-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        >
+          <div
+            className="fixed inset-0 bg-black/70"
+            onClick={() => setShowAddCriterion(false)}
+            aria-hidden="true"
+          />
+          <form
+            onSubmit={handleCreateCriterion}
+            className="relative z-10 w-full max-w-lg rounded-xl bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md shadow-xl"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 id="add-criterion-title" className="font-headline text-title-lg text-on-surface">
+                  Tambah Kriteria SMART Baru
+                </h2>
+                <p className="font-body text-body-sm text-on-surface-variant">
+                  Kriteria baru otomatis ditambahkan ke penilaian calon siswa &amp; matriks SMART
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAddCriterion(false)}
+                aria-label="Tutup dialog tambah kriteria"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"
+              >
+                <Icon name="close" className="text-[18px]" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="flex flex-col gap-1.5 sm:col-span-2">
+                <span className="font-label text-label-md text-on-surface">
+                  Nama Kriteria
+                </span>
+                <input
+                  type="text"
+                  value={critName}
+                  onChange={(e) => setCritName(e.target.value)}
+                  placeholder="Contoh: Kemampuan Baca Al-Qur'an"
+                  required
+                  className="w-full rounded-lg border border-outline-variant bg-surface-container-low px-3.5 py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1.5">
+                <span className="font-label text-label-md text-on-surface">
+                  Label Singkat Tabel (Opsional)
+                </span>
+                <input
+                  type="text"
+                  value={critShortName}
+                  onChange={(e) => setCritShortName(e.target.value)}
+                  placeholder="Contoh: Baca Qur'an"
+                  className="w-full rounded-lg border border-outline-variant bg-surface-container-low px-3.5 py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1.5">
+                <span className="font-label text-label-md text-on-surface">
+                  Bobot Awal (%)
+                </span>
+                <input
+                  type="number"
+                  step="0.5"
+                  min={0}
+                  max={100}
+                  value={critWeight}
+                  onChange={(e) => setCritWeight(e.target.value)}
+                  placeholder="Contoh: 10"
+                  required
+                  className="w-full rounded-lg border border-outline-variant bg-surface-container-low px-3.5 py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant tabular-nums focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1.5">
+                <span className="font-label text-label-md text-on-surface">
+                  Sub-Kriteria Awal
+                </span>
+                <input
+                  type="text"
+                  value={critDefaultSubLabel}
+                  onChange={(e) => setCritDefaultSubLabel(e.target.value)}
+                  placeholder="Contoh: Sangat Baik"
+                  required
+                  className="w-full rounded-lg border border-outline-variant bg-surface-container-low px-3.5 py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1.5">
+                <span className="font-label text-label-md text-on-surface">
+                  Nilai Konversi Awal (1-100)
+                </span>
+                <input
+                  type="number"
+                  min={1}
+                  max={100}
+                  value={critDefaultSubScore}
+                  onChange={(e) => setCritDefaultSubScore(e.target.value)}
+                  required
+                  className="w-full rounded-lg border border-outline-variant bg-surface-container-low px-3.5 py-2.5 text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
+                />
+              </label>
+            </div>
+
+            <div
+              className={`flex items-center gap-2 px-3 py-2 rounded-lg text-body-sm ${
+                projectedTotal === 100
+                  ? 'bg-success-container text-on-success-container'
+                  : 'bg-error-container text-on-error-container'
+              }`}
+            >
+              <Icon
+                name={projectedTotal === 100 ? 'check_circle' : 'cancel'}
+                filled
+                className="text-[16px] shrink-0"
+              />
+              <span className="font-body text-body-sm tabular-nums">
+                {projectedTotal === 100
+                  ? 'Simulasi Total Bobot setelah ditambah: 100% (Pas).'
+                  : projectedTotal > 100
+                  ? `Simulasi Total Bobot: ${projectedTotal}% (Bobot Berlebih — sesuaikan bobot kriteria lain agar 100%).`
+                  : `Simulasi Total Bobot: ${projectedTotal}% (Bobot Kurang — perlu tambahan hingga 100%).`}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setShowAddCriterion(false)}
+                className="px-4 py-2 rounded-lg bg-surface-container-low border border-outline-variant font-label text-label-md text-on-surface hover:bg-surface-container transition-colors"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className="px-4 py-2 rounded-lg bg-primary text-on-primary font-label text-label-md hover:opacity-95 disabled:opacity-60 transition-opacity"
+              >
+                {saving ? 'Menyimpan...' : 'Simpan Kriteria'}
               </button>
             </div>
           </form>

@@ -87,6 +87,24 @@ CREATE TABLE IF NOT EXISTS students (
   CONSTRAINT fk_students_c4 FOREIGN KEY (c4_sub_id) REFERENCES sub_criteria (id) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 4b. Extensible Student Criterion Scores (supports dynamically added criteria C5, C6, ...)
+CREATE TABLE IF NOT EXISTS student_scores (
+  student_id VARCHAR(64) NOT NULL,
+  criterion_id VARCHAR(16) NOT NULL,
+  sub_criterion_id VARCHAR(64) NOT NULL,
+  PRIMARY KEY (student_id, criterion_id),
+  KEY idx_student_scores_sub (sub_criterion_id),
+  CONSTRAINT fk_student_scores_student
+    FOREIGN KEY (student_id) REFERENCES students (id)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_student_scores_criterion
+    FOREIGN KEY (criterion_id) REFERENCES criteria (id)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_student_scores_sub
+    FOREIGN KEY (sub_criterion_id) REFERENCES sub_criteria (id)
+    ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- 5. Academic Year & Quota Settings
 CREATE TABLE IF NOT EXISTS app_settings (
   setting_key VARCHAR(64) NOT NULL,

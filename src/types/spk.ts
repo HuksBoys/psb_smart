@@ -4,12 +4,11 @@ export type RouteId =
   | 'login'
   | 'dashboard'
   | 'students'
-  | 'schedule'
   | 'criteria'
   | 'smart'
   | 'ranking';
 
-export type CriterionKey = 'c1' | 'c2' | 'c3' | 'c4';
+export type CriterionKey = string;
 
 export type BadgeTone = 'primary' | 'secondary' | 'tertiary' | 'success' | 'neutral' | 'error';
 
@@ -26,7 +25,7 @@ export interface SubCriterion {
 
 export interface Criterion {
   key: CriterionKey;
-  code: 'C1' | 'C2' | 'C3' | 'C4';
+  code: string;
   order: number;
   name: string;
   shortName: string;
@@ -45,13 +44,9 @@ export interface DocumentChecklist {
   suratLulusTk: boolean;
 }
 
-export interface PresetUtilities {
-  c1: number;
-  c2: number;
-  c3: number;
-  c4: number;
+export type PresetUtilities = Record<string, number> & {
   total: number;
-}
+};
 
 export interface StudentRecord {
   id: string;
@@ -124,4 +119,29 @@ export interface UserSession {
   displayName: string;
   initials: string;
   email: string;
+}
+
+export interface AppSettings {
+  schoolName: string;
+  academicYear: string;
+  totalQuota: number;
+}
+
+export interface PublicLookupEntry {
+  id: string;
+  name: string;
+  classGroup: ClassGroup;
+}
+
+export interface DbSyncStatus {
+  checked: boolean;
+  dbConnected: boolean;
+  mode: 'mysql' | 'local' | 'error';
+  requiresSetup: boolean;
+  hasEnvPasscode: boolean;
+  adminClaimed: boolean;
+  staffCount: number;
+  syncing: boolean;
+  lastSyncedAt: string | null;
+  error: string | null;
 }

@@ -27,12 +27,8 @@ const PAGE_META: Record<
     showDashboardTools: true,
   },
   students: {
-    title: 'Input Data Calon Siswa, Berkas & Observasi',
-    subtitle: 'Verifikasi kelengkapan berkas, jadwal observasi, dan penilaian kriteria SMART',
-  },
-  schedule: {
-    title: 'Jadwal Observasi & Data Calon Siswa',
-    subtitle: 'Atur jadwal observasi, verifikasi kelengkapan berkas, dan skor kriteria SMART',
+    title: 'Data Calon Siswa, Berkas & Jadwal Observasi',
+    subtitle: 'Kelola biodata, jadwal observasi, verifikasi berkas digital, dan penilaian kriteria SMART',
   },
   criteria: {
     title: 'Master Kriteria & Pembobotan SMART',
@@ -49,9 +45,10 @@ const PAGE_META: Record<
 };
 
 function ActiveScreen() {
-  const { route, navDirection, session } = useSpk();
+  const { route, navDirection, session, dbStatus } = useSpk();
 
-  const isLogin = route === 'login';
+  const mustAuthenticate = dbStatus.dbConnected && !session && route !== 'ranking';
+  const isLogin = route === 'login' || mustAuthenticate;
   // Parent portal session is scoped to the public ranking & schedule view
   const effectiveWorkspaceRoute: Exclude<RouteId, 'login'> =
     session?.role === 'parent'
@@ -60,7 +57,13 @@ function ActiveScreen() {
       ? 'dashboard'
       : route;
 
-  const meta = PAGE_META[effectiveWorkspaceRoute];
+  const meta =
+    session?.role === 'parent'
+      ? {
+          title: 'Cek Jadwal & Hasil Seleksi PSB',
+          subtitle: 'Portal Informasi Resmi Orang Tua — SD Luqman Al-Hakim Surabaya',
+        }
+      : PAGE_META[effectiveWorkspaceRoute];
 
   const renderWorkspacePage = () => {
     switch (effectiveWorkspaceRoute) {
@@ -68,8 +71,6 @@ function ActiveScreen() {
         return <DashboardPage />;
       case 'students':
         return <DataCalonSiswaPage />;
-      case 'schedule':
-        return <DataCalonSiswaPage focusSchedule />;
       case 'criteria':
         return <MasterKriteriaPage />;
       case 'smart':

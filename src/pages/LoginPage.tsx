@@ -1,15 +1,17 @@
 import { motion } from 'motion/react';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Icon } from '../components/Icon';
 import { useSpk } from '../context/SpkContext';
 import { LOGIN_HERO_IMAGE, SCHOOL_NAME, TOTAL_QUOTA } from '../data/initialData';
 
 export function LoginPage() {
-  const { login, enterParentPortal, pushToast } = useSpk();
+  const { login, claimAdminSetup, enterParentPortal, pushToast, dbStatus, saving, settings } =
+    useSpk();
 
   const [role, setRole] = useState<'admin' | 'staff'>('admin');
-  const [email, setEmail] = useState('admin@luqmanalhakim.sch.id');
-  const [password, setPassword] = useState('luqman2026psb');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [formError, setFormError] = useState('');
@@ -18,24 +20,55 @@ export function LoginPage() {
   const [forgotOpen, setForgotOpen] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
 
+  // Pre-fill demo credentials only when running in local preview mode (without MySQL)
+  useEffect(() => {
+    if (dbStatus.checked && !dbStatus.dbConnected && dbStatus.mode === 'local' && !password) {
+      setPassword('luqman2026psb');
+    }
+    if (dbStatus.dbConnected && password === 'luqman2026psb') {
+      setPassword('');
+    }
+  }, [dbStatus.checked, dbStatus.dbConnected, dbStatus.mode]);
+
+  const isFirstRunSetup = dbStatus.dbConnected && dbStatus.requiresSetup;
+
   const handleRoleSwitch = (nextRole: 'admin' | 'staff') => {
     setRole(nextRole);
-    setEmail(
-      nextRole === 'admin'
-        ? 'admin@luqmanalhakim.sch.id'
-        : 'panitia.psb@luqmanalhakim.sch.id'
-    );
     setFormError('');
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSetupSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim() || !email.includes('@')) {
+      setFormError('Masukkan alamat email administrator yang valid.');
+      return;
+    }
+    if (password.length < 8) {
+      setFormError('Kata sandi administrator minimal 8 karakter.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setFormError('Konfirmasi kata sandi tidak cocok.');
+      return;
+    }
+    setFormError('');
+    const result = await claimAdminSetup(email.trim(), password);
+    if (!result.ok) {
+      setFormError(result.error || 'Gagal mengaktifkan akun admin.');
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !password.trim()) {
       setFormError('Silakan masukkan email/username dan password terlebih dahulu.');
       return;
     }
     setFormError('');
-    login(role, email.trim(), rememberMe);
+    const result = await login(role, email.trim(), password, rememberMe);
+    if (!result.ok) {
+      setFormError(result.error || 'Email atau password tidak sesuai.');
+    }
   };
 
   const handleForgotSubmit = (e: React.FormEvent) => {
@@ -45,7 +78,9 @@ export function LoginPage() {
     setResetEmail('');
     pushToast({
       tone: 'info',
-      message: `Tautan pengaturan ulang kata sandi telah dikirim ke ${target}.`,
+      message: dbStatus.dbConnected
+        ? `Silakan hubungi Administrator sistem untuk mengatur ulang kata sandi ${target}.`
+        : `Tautan pengaturan ulang kata sandi telah dikirim ke ${target}.`,
     });
   };
 
@@ -65,170 +100,290 @@ export function LoginPage() {
                   SPK-PSB Metode SMART
                 </p>
                 <p className="font-title text-title-md text-on-surface">
-                  {SCHOOL_NAME}
+                  {settings.schoolName || SCHOOL_NAME}
                 </p>
               </div>
             </div>
 
             <div className="flex flex-col gap-1.5">
               <h1 className="font-headline text-headline-lg text-on-surface text-balance">
-                Selamat Datang di Sistem PSB &amp; SPK SMART
+                {isFirstRunSetup
+                  ? 'Aktivasi Akun Administrator Pertama'
+                  : 'Selamat Datang di Sistem PSB & SPK SMART'}
               </h1>
               <p className="font-body text-body-md text-on-surface-variant text-pretty">
-                Masuk untuk mengelola seleksi penerimaan siswa baru
+                {isFirstRunSetup
+                  ? 'Database MySQL sudah terhubung. Buat kata sandi Administrator untuk mengunci dan mengelola sistem.'
+                  : 'Masuk untuk mengelola seleksi penerimaan siswa baru'}
               </p>
             </div>
           </header>
 
-          {/* Role Switcher Pill */}
-          <div className="flex flex-col gap-1.5">
-            <span className="font-label text-label-md text-on-surface-variant">
-              Pilih Peran Pengguna
-            </span>
+          {dbStatus.mode === 'error' && dbStatus.error && (
             <div
-              role="tablist"
-              aria-label="Peran Pengguna"
-              className="grid grid-cols-2 p-1 rounded-full bg-surface-container-low border border-outline-variant"
+              role="alert"
+              className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-lg bg-error-container text-on-error-container text-body-sm"
             >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={role === 'admin'}
-                onClick={() => handleRoleSwitch('admin')}
-                className={
-                  role === 'admin'
-                    ? 'relative py-2 px-4 rounded-full text-on-primary transition-colors duration-state-change text-center whitespace-nowrap'
-                    : 'relative py-2 px-4 rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change text-center whitespace-nowrap'
-                }
-              >
-                {role === 'admin' && (
-                  <motion.span
-                    layoutId="login-role-pill"
-                    transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                    className="absolute inset-0 rounded-full bg-primary shadow-sm"
-                    aria-hidden="true"
-                  />
-                )}
-                <span className="relative z-10 font-label text-label-md">Admin</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={role === 'staff'}
-                onClick={() => handleRoleSwitch('staff')}
-                className={
-                  role === 'staff'
-                    ? 'relative py-2 px-4 rounded-full text-on-primary transition-colors duration-state-change text-center whitespace-nowrap'
-                    : 'relative py-2 px-4 rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change text-center whitespace-nowrap'
-                }
-              >
-                {role === 'staff' && (
-                  <motion.span
-                    layoutId="login-role-pill"
-                    transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                    className="absolute inset-0 rounded-full bg-primary shadow-sm"
-                    aria-hidden="true"
-                  />
-                )}
-                <span className="relative z-10 font-label text-label-md">Staff Panitia PSB</span>
-              </button>
+              <Icon name="error" className="text-[18px] shrink-0 mt-0.5" />
+              <span>{dbStatus.error}</span>
             </div>
-          </div>
+          )}
 
-          {/* Login Form */}
-          <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md" noValidate>
-            <label className="flex flex-col gap-1.5">
-              <span className="font-label text-label-md text-on-surface">
-                Email / Username
-              </span>
-              <div className="relative flex items-center">
-                <Icon
-                  name="person"
-                  className="absolute left-3.5 text-[18px] text-on-surface-variant pointer-events-none"
-                />
-                <input
-                  id="login-username"
-                  type="text"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Masukkan email atau username"
-                  autoComplete="username"
-                  className="w-full rounded-lg border border-outline-variant bg-surface-container-low pl-10 pr-3.5 py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change"
-                />
-              </div>
-            </label>
-
-            <label className="flex flex-col gap-1.5">
-              <span className="font-label text-label-md text-on-surface">
-                Password
-              </span>
-              <div className="relative flex items-center">
-                <Icon
-                  name="lock"
-                  className="absolute left-3.5 text-[18px] text-on-surface-variant pointer-events-none"
-                />
-                <input
-                  id="login-password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Masukkan kata sandi"
-                  autoComplete="current-password"
-                  className="w-full rounded-lg border border-outline-variant bg-surface-container-low pl-10 pr-10 py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                  className="absolute right-3 text-on-surface-variant hover:text-on-surface transition-colors flex items-center justify-center p-0.5 rounded"
-                >
-                  <Icon name={showPassword ? 'visibility_off' : 'visibility'} className="text-[18px]" />
-                </button>
-              </div>
-            </label>
-
-            {formError && (
-              <div
-                role="alert"
-                className="flex items-center gap-2 px-3 py-2 rounded-lg bg-error-container text-on-error-container text-body-sm"
-              >
-                <Icon name="error" className="text-[16px] shrink-0" />
-                <span>{formError}</span>
-              </div>
-            )}
-
-            <div className="flex items-center justify-between pt-1">
-              <label className="inline-flex items-center gap-2 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 rounded-sm border-outline-variant bg-surface-container-low text-primary focus:ring-primary/20"
-                />
-                <span className="font-body text-body-md text-on-surface-variant">
-                  Ingat Saya
+          {isFirstRunSetup ? (
+            /* One-time First-Run Admin Setup Form */
+            <form onSubmit={handleSetupSubmit} className="flex flex-col gap-gutter-md" noValidate>
+              <label className="flex flex-col gap-1.5">
+                <span className="font-label text-label-md text-on-surface">
+                  Email Administrator
                 </span>
+                <div className="relative flex items-center">
+                  <Icon
+                    name="admin_panel_settings"
+                    className="absolute left-3.5 text-[18px] text-on-surface-variant pointer-events-none"
+                  />
+                  <input
+                    id="setup-email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="admin@luqmanalhakim.sch.id"
+                    autoComplete="email"
+                    className="w-full rounded-lg border border-outline-variant bg-surface-container-low pl-10 pr-3.5 py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change"
+                  />
+                </div>
               </label>
-              <button
-                type="button"
-                onClick={() => {
-                  setResetEmail(email);
-                  setForgotOpen(true);
-                }}
-                className="font-label text-label-md text-primary hover:underline"
-              >
-                Lupa Password?
-              </button>
-            </div>
 
-            <button
-              type="submit"
-              className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-3 rounded-lg bg-primary text-on-primary hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface transition-opacity duration-state-change ease-state-change shadow-sm mt-1"
-            >
-              <span className="font-label text-label-lg">Masuk ke Sistem</span>
-              <Icon name="arrow_forward" className="text-[18px]" />
-            </button>
-          </form>
+              <label className="flex flex-col gap-1.5">
+                <span className="font-label text-label-md text-on-surface">
+                  Password Baru (min. 8 karakter)
+                </span>
+                <div className="relative flex items-center">
+                  <Icon
+                    name="lock"
+                    className="absolute left-3.5 text-[18px] text-on-surface-variant pointer-events-none"
+                  />
+                  <input
+                    id="setup-password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Buat kata sandi yang kuat"
+                    autoComplete="new-password"
+                    className="w-full rounded-lg border border-outline-variant bg-surface-container-low pl-10 pr-10 py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                    className="absolute right-3 text-on-surface-variant hover:text-on-surface transition-colors flex items-center justify-center p-0.5 rounded"
+                  >
+                    <Icon name={showPassword ? 'visibility_off' : 'visibility'} className="text-[18px]" />
+                  </button>
+                </div>
+              </label>
+
+              <label className="flex flex-col gap-1.5">
+                <span className="font-label text-label-md text-on-surface">
+                  Konfirmasi Password
+                </span>
+                <div className="relative flex items-center">
+                  <Icon
+                    name="verified_user"
+                    className="absolute left-3.5 text-[18px] text-on-surface-variant pointer-events-none"
+                  />
+                  <input
+                    id="setup-confirm-password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Ulangi kata sandi baru"
+                    autoComplete="new-password"
+                    className="w-full rounded-lg border border-outline-variant bg-surface-container-low pl-10 pr-3.5 py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change"
+                  />
+                </div>
+              </label>
+
+              {formError && (
+                <div
+                  role="alert"
+                  className="flex items-center gap-2 px-3 py-2 rounded-lg bg-error-container text-on-error-container text-body-sm"
+                >
+                  <Icon name="error" className="text-[16px] shrink-0" />
+                  <span>{formError}</span>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={saving}
+                className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-3 rounded-lg bg-primary text-on-primary hover:opacity-95 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface transition-opacity duration-state-change ease-state-change shadow-sm mt-1"
+              >
+                <span className="font-label text-label-lg">
+                  {saving ? 'Menyimpan ke Database...' : 'Aktifkan Admin & Masuk'}
+                </span>
+                <Icon name="arrow_forward" className="text-[18px]" />
+              </button>
+            </form>
+          ) : (
+            <>
+              {/* Role Switcher Pill */}
+              <div className="flex flex-col gap-1.5">
+                <span className="font-label text-label-md text-on-surface-variant">
+                  Pilih Peran Pengguna
+                </span>
+                <div
+                  role="tablist"
+                  aria-label="Peran Pengguna"
+                  className="grid grid-cols-2 p-1 rounded-full bg-surface-container-low border border-outline-variant"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={role === 'admin'}
+                    onClick={() => handleRoleSwitch('admin')}
+                    className={
+                      role === 'admin'
+                        ? 'relative py-2 px-4 rounded-full text-on-primary transition-colors duration-state-change text-center whitespace-nowrap'
+                        : 'relative py-2 px-4 rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change text-center whitespace-nowrap'
+                    }
+                  >
+                    {role === 'admin' && (
+                      <motion.span
+                        layoutId="login-role-pill"
+                        transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                        className="absolute inset-0 rounded-full bg-primary shadow-sm"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10 font-label text-label-md">Admin</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={role === 'staff'}
+                    onClick={() => handleRoleSwitch('staff')}
+                    className={
+                      role === 'staff'
+                        ? 'relative py-2 px-4 rounded-full text-on-primary transition-colors duration-state-change text-center whitespace-nowrap'
+                        : 'relative py-2 px-4 rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change text-center whitespace-nowrap'
+                    }
+                  >
+                    {role === 'staff' && (
+                      <motion.span
+                        layoutId="login-role-pill"
+                        transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                        className="absolute inset-0 rounded-full bg-primary shadow-sm"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10 font-label text-label-md">Staff Panitia PSB</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Login Form */}
+              <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md" noValidate>
+                <label className="flex flex-col gap-1.5">
+                  <span className="font-label text-label-md text-on-surface">
+                    Email / Username
+                  </span>
+                  <div className="relative flex items-center">
+                    <Icon
+                      name="person"
+                      className="absolute left-3.5 text-[18px] text-on-surface-variant pointer-events-none"
+                    />
+                    <input
+                      id="login-username"
+                      type="text"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="Masukkan email atau username"
+                      autoComplete="username"
+                      className="w-full rounded-lg border border-outline-variant bg-surface-container-low pl-10 pr-3.5 py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change"
+                    />
+                  </div>
+                </label>
+
+                <label className="flex flex-col gap-1.5">
+                  <span className="font-label text-label-md text-on-surface">
+                    Password
+                  </span>
+                  <div className="relative flex items-center">
+                    <Icon
+                      name="lock"
+                      className="absolute left-3.5 text-[18px] text-on-surface-variant pointer-events-none"
+                    />
+                    <input
+                      id="login-password"
+                      type={showPassword ? 'text' : 'password'}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder={
+                        dbStatus.dbConnected
+                          ? 'Masukkan kata sandi database'
+                          : 'Masukkan kata sandi'
+                      }
+                      autoComplete="current-password"
+                      className="w-full rounded-lg border border-outline-variant bg-surface-container-low pl-10 pr-10 py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                      className="absolute right-3 text-on-surface-variant hover:text-on-surface transition-colors flex items-center justify-center p-0.5 rounded"
+                    >
+                      <Icon name={showPassword ? 'visibility_off' : 'visibility'} className="text-[18px]" />
+                    </button>
+                  </div>
+                </label>
+
+                {formError && (
+                  <div
+                    role="alert"
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg bg-error-container text-on-error-container text-body-sm"
+                  >
+                    <Icon name="error" className="text-[16px] shrink-0" />
+                    <span>{formError}</span>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between pt-1">
+                  <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={rememberMe}
+                      onChange={(e) => setRememberMe(e.target.checked)}
+                      className="w-4 h-4 rounded-sm border-outline-variant bg-surface-container-low text-primary focus:ring-primary/20"
+                    />
+                    <span className="font-body text-body-md text-on-surface-variant">
+                      Ingat Saya
+                    </span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setResetEmail(email);
+                      setForgotOpen(true);
+                    }}
+                    className="font-label text-label-md text-primary hover:underline"
+                  >
+                    Lupa Password?
+                  </button>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-3 rounded-lg bg-primary text-on-primary hover:opacity-95 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface transition-opacity duration-state-change ease-state-change shadow-sm mt-1"
+                >
+                  <span className="font-label text-label-lg">
+                    {saving ? 'Memverifikasi...' : 'Masuk ke Sistem'}
+                  </span>
+                  <Icon name="arrow_forward" className="text-[18px]" />
+                </button>
+              </form>
+            </>
+          )}
 
           <div className="pt-gutter-md border-t border-outline-variant">
             <button
@@ -281,7 +436,7 @@ export function LoginPage() {
               Seleksi Transparan &amp; Terukur Berbasis Metode SMART
             </h2>
             <p className="font-body text-body-lg text-on-surface-variant text-pretty">
-              Mendukung panitia PSB {SCHOOL_NAME} dalam mengevaluasi kesiapan akademik, psikologis, dan penempatan kelas calon siswa secara objektif.
+              Mendukung panitia PSB {settings.schoolName || SCHOOL_NAME} dalam mengevaluasi kesiapan akademik, psikologis, dan penempatan kelas calon siswa secara objektif.
             </p>
           </div>
 
@@ -294,7 +449,7 @@ export function LoginPage() {
                 Penerimaan Peserta Didik Baru
               </span>
               <span className="font-headline text-title-lg text-on-primary tabular-nums">
-                Kuota Tahun Ajaran Baru: {TOTAL_QUOTA} Siswa
+                Kuota Tahun Ajaran Baru: {settings.totalQuota || TOTAL_QUOTA} Siswa
               </span>
             </div>
           </div>

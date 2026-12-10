@@ -88,7 +88,7 @@ export function PerhitunganSmartPage() {
                       className="px-gutter-md py-3 text-on-surface-variant text-right whitespace-nowrap tabular-nums"
                     >
                       <span className="font-label text-label-md">
-                        {c.code}: {c.shortName} (w={formatWeightShort(normalizedWeights[c.key])})
+                        {c.code}: {c.shortName} (w={formatWeightShort(normalizedWeights[c.key] ?? 0)})
                       </span>
                     </th>
                   ))}
@@ -98,7 +98,7 @@ export function PerhitunganSmartPage() {
                 {matrixRows.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={5}
+                      colSpan={criteria.length + 1}
                       className="px-gutter-md py-8 text-center font-body text-body-md text-on-surface-variant"
                     >
                       Belum ada calon siswa dengan berkas lengkap untuk dihitung.
@@ -115,26 +115,13 @@ export function PerhitunganSmartPage() {
                           {row.student.name}
                         </span>
                       </td>
-                      <td className="px-gutter-md py-3.5 text-right tabular-nums">
-                        <span className="font-mono text-mono-md text-on-surface">
-                          {row.rawValues.c1}
-                        </span>
-                      </td>
-                      <td className="px-gutter-md py-3.5 text-right tabular-nums">
-                        <span className="font-mono text-mono-md text-on-surface">
-                          {row.rawValues.c2}
-                        </span>
-                      </td>
-                      <td className="px-gutter-md py-3.5 text-right tabular-nums">
-                        <span className="font-mono text-mono-md text-on-surface">
-                          {row.rawValues.c3}
-                        </span>
-                      </td>
-                      <td className="px-gutter-md py-3.5 text-right tabular-nums">
-                        <span className="font-mono text-mono-md text-on-surface">
-                          {row.rawValues.c4}
-                        </span>
-                      </td>
+                      {criteria.map((c) => (
+                        <td key={c.key} className="px-gutter-md py-3.5 text-right tabular-nums">
+                          <span className="font-mono text-mono-md text-on-surface">
+                            {row.rawValues[c.key] ?? 0}
+                          </span>
+                        </td>
+                      ))}
                     </tr>
                   ))
                 )}
@@ -170,30 +157,15 @@ export function PerhitunganSmartPage() {
                   <th scope="col" className="px-gutter-md py-3 text-on-surface-variant whitespace-nowrap">
                     <span className="font-label text-label-md">Calon Siswa</span>
                   </th>
-                  <th
-                    scope="col"
-                    className="px-gutter-md py-3 text-on-surface-variant text-right whitespace-nowrap"
-                  >
-                    <span className="font-label text-label-md">Utility C1</span>
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-gutter-md py-3 text-on-surface-variant text-right whitespace-nowrap"
-                  >
-                    <span className="font-label text-label-md">Utility C2</span>
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-gutter-md py-3 text-on-surface-variant text-right whitespace-nowrap"
-                  >
-                    <span className="font-label text-label-md">Utility C3</span>
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-gutter-md py-3 text-on-surface-variant text-right whitespace-nowrap"
-                  >
-                    <span className="font-label text-label-md">Utility C4</span>
-                  </th>
+                  {criteria.map((c) => (
+                    <th
+                      key={c.key}
+                      scope="col"
+                      className="px-gutter-md py-3 text-on-surface-variant text-right whitespace-nowrap"
+                    >
+                      <span className="font-label text-label-md">Utility {c.code}</span>
+                    </th>
+                  ))}
                   <th
                     scope="col"
                     className="px-gutter-md py-3 text-on-surface-variant text-right whitespace-nowrap"
@@ -206,7 +178,7 @@ export function PerhitunganSmartPage() {
                 {rankedStudents.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={6}
+                      colSpan={criteria.length + 2}
                       className="px-gutter-md py-8 text-center font-body text-body-md text-on-surface-variant"
                     >
                       Belum ada hasil perhitungan SMART.
@@ -216,6 +188,20 @@ export function PerhitunganSmartPage() {
                   rankedStudents.map((row, idx) => {
                     const isTop = idx === 0;
                     const isExpanded = expandedId === row.student.id;
+                    const formulaTerms = criteria
+                      .map(
+                        (c) =>
+                          `(${formatWeightShort(normalizedWeights[c.key] ?? 0)}×${
+                            row.rawValues[c.key] ?? 0
+                          })`
+                      )
+                      .join(' + ');
+                    const formulaTotal = criteria.reduce(
+                      (sum, c) =>
+                        sum + (normalizedWeights[c.key] ?? 0) * (row.rawValues[c.key] ?? 0),
+                      0
+                    );
+
                     return (
                       <React.Fragment key={row.student.id}>
                         <tr
@@ -239,26 +225,13 @@ export function PerhitunganSmartPage() {
                               {row.student.name}
                             </span>
                           </td>
-                          <td className="px-gutter-md py-3.5 text-right tabular-nums">
-                            <span className="font-mono text-mono-md text-on-surface">
-                              {row.utilities.c1.toFixed(1)}
-                            </span>
-                          </td>
-                          <td className="px-gutter-md py-3.5 text-right tabular-nums">
-                            <span className="font-mono text-mono-md text-on-surface">
-                              {row.utilities.c2.toFixed(1)}
-                            </span>
-                          </td>
-                          <td className="px-gutter-md py-3.5 text-right tabular-nums">
-                            <span className="font-mono text-mono-md text-on-surface">
-                              {row.utilities.c3.toFixed(1)}
-                            </span>
-                          </td>
-                          <td className="px-gutter-md py-3.5 text-right tabular-nums">
-                            <span className="font-mono text-mono-md text-on-surface">
-                              {row.utilities.c4.toFixed(1)}
-                            </span>
-                          </td>
+                          {criteria.map((c) => (
+                            <td key={c.key} className="px-gutter-md py-3.5 text-right tabular-nums">
+                              <span className="font-mono text-mono-md text-on-surface">
+                                {(row.utilities[c.key] ?? 0).toFixed(1)}
+                              </span>
+                            </td>
+                          ))}
                           <td className="px-gutter-md py-3.5 text-right tabular-nums">
                             {isTop ? (
                               <span className="font-mono text-title-md font-bold text-primary">
@@ -273,21 +246,12 @@ export function PerhitunganSmartPage() {
                         </tr>
                         {isExpanded && (
                           <tr className="bg-surface-container-low/80">
-                            <td colSpan={6} className="px-gutter-md py-3">
+                            <td colSpan={criteria.length + 2} className="px-gutter-md py-3">
                               <div className="flex flex-wrap items-center justify-between gap-2 text-body-sm">
                                 <span className="font-mono text-on-surface-variant tabular-nums">
-                                  u({row.student.name}) = ({formatWeightShort(normalizedWeights.c1)}×
-                                  {row.rawValues.c1}) + ({formatWeightShort(normalizedWeights.c2)}×
-                                  {row.rawValues.c2}) + ({formatWeightShort(normalizedWeights.c3)}×
-                                  {row.rawValues.c3}) + ({formatWeightShort(normalizedWeights.c4)}×
-                                  {row.rawValues.c4}) ={' '}
+                                  u({row.student.name}) = {formulaTerms} ={' '}
                                   <strong className="text-primary">
-                                    {(
-                                      normalizedWeights.c1 * row.rawValues.c1 +
-                                      normalizedWeights.c2 * row.rawValues.c2 +
-                                      normalizedWeights.c3 * row.rawValues.c3 +
-                                      normalizedWeights.c4 * row.rawValues.c4
-                                    ).toFixed(1)}
+                                    {formulaTotal.toFixed(1)}
                                   </strong>
                                   {row.isPreset ? ' · Tekan "Hitung Ulang Semua Data" untuk sinkronisasi penuh' : ''}
                                 </span>

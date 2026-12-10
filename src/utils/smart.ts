@@ -1,4 +1,4 @@
-import { BASELINE_COHORT_OFFSET, TOTAL_QUOTA } from '../data/initialData';
+import { TOTAL_QUOTA } from '../data/initialData';
 import type {
   BadgeTone,
   ClassGroup,
@@ -23,7 +23,7 @@ export function getTotalWeight(criteria: Criterion[]): number {
 export function getNormalizedWeights(criteria: Criterion[]): Record<CriterionKey, number> {
   const total = getTotalWeight(criteria);
   const safeTotal = total > 0 ? total : 1;
-  const result = { c1: 0, c2: 0, c3: 0, c4: 0 };
+  const result: Record<CriterionKey, number> = {};
   for (const c of criteria) {
     result[c.key] = c.weight / safeTotal;
   }
@@ -86,58 +86,55 @@ export function computeAllStudents(
   criteria: Criterion[]
 ): ComputedStudent[] {
   const weights = getNormalizedWeights(criteria);
-  const criteriaMap: Record<CriterionKey, Criterion> = {
-    c1: criteria[0],
-    c2: criteria[1],
-    c3: criteria[2],
-    c4: criteria[3],
-  };
+  const isDefaultFourPresetShape =
+    criteria.length === 4 && criteria.every((c, idx) => c.key === `c${idx + 1}`);
 
   const draft = students.map((student) => {
     const completeDocs = isDocumentsComplete(student.documents);
-    const rawValues: Record<CriterionKey, number> = { c1: 0, c2: 0, c3: 0, c4: 0 };
-    const labels: Record<CriterionKey, string> = { c1: '-', c2: '-', c3: '-', c4: '-' };
-    const shortLabels: Record<CriterionKey, string> = { c1: '-', c2: '-', c3: '-', c4: '-' };
+    const rawValues: Record<CriterionKey, number> = {};
+    const labels: Record<CriterionKey, string> = {};
+    const shortLabels: Record<CriterionKey, string> = {};
 
-    (['c1', 'c2', 'c3', 'c4'] as CriterionKey[]).forEach((key) => {
-      const criterion = criteriaMap[key];
+    criteria.forEach((criterion) => {
       const matched =
-        criterion.subCriteria.find((sub) => sub.id === student.scores[key]) ??
+        criterion.subCriteria.find((sub) => sub.id === student.scores[criterion.key]) ??
         criterion.subCriteria[0];
       if (matched) {
-        rawValues[key] = matched.score;
-        labels[key] = matched.label;
-        shortLabels[key] = matched.shortLabel ?? matched.label;
+        rawValues[criterion.key] = matched.score;
+        labels[criterion.key] = matched.label;
+        shortLabels[criterion.key] = matched.shortLabel ?? matched.label;
+      } else {
+        rawValues[criterion.key] = 0;
+        labels[criterion.key] = '-';
+        shortLabels[criterion.key] = '-';
       }
     });
 
     const isScored = student.observed && completeDocs;
-    let utilities: Record<CriterionKey, number> = { c1: 0, c2: 0, c3: 0, c4: 0 };
+    const utilities: Record<CriterionKey, number> = {};
     let totalScore: number | null = null;
     let isPreset = false;
 
     if (isScored) {
-      if (student.presetUtilities) {
-        utilities = {
-          c1: student.presetUtilities.c1,
-          c2: student.presetUtilities.c2,
-          c3: student.presetUtilities.c3,
-          c4: student.presetUtilities.c4,
-        };
+      if (student.presetUtilities && isDefaultFourPresetShape) {
+        for (const criterion of criteria) {
+          utilities[criterion.key] = student.presetUtilities[criterion.key] ?? 0;
+        }
         totalScore = student.presetUtilities.total;
         isPreset = true;
       } else {
-        const u1 = round1(weights.c1 * rawValues.c1);
-        const u2 = round1(weights.c2 * rawValues.c2);
-        const u3 = round1(weights.c3 * rawValues.c3);
-        const u4 = round1(weights.c4 * rawValues.c4);
-        utilities = { c1: u1, c2: u2, c3: u3, c4: u4 };
-        totalScore = round1(
-          weights.c1 * rawValues.c1 +
-            weights.c2 * rawValues.c2 +
-            weights.c3 * rawValues.c3 +
-            weights.c4 * rawValues.c4
-        );
+        let sum = 0;
+        for (const criterion of criteria) {
+          const w = weights[criterion.key] ?? 0;
+          const raw = rawValues[criterion.key] ?? 0;
+          utilities[criterion.key] = round1(w * raw);
+          sum += w * raw;
+        }
+        totalScore = round1(sum);
+      }
+    } else {
+      for (const criterion of criteria) {
+        utilities[criterion.key] = 0;
       }
     }
 
@@ -173,12 +170,15 @@ export function computeAllStudents(
   return draft;
 }
 
-export function computeCohortStats(computed: ComputedStudent[]): CohortStats {
-  let kelasA = BASELINE_COHORT_OFFSET.kelasA;
-  let kelasB = BASELINE_COHORT_OFFSET.kelasB;
-  let kelasC = BASELINE_COHORT_OFFSET.kelasC;
-  let kelasD = BASELINE_COHORT_OFFSET.kelasD;
-  let pending = BASELINE_COHORT_OFFSET.pending;
+export function computeCohortStats(
+  computed: ComputedStudent[],
+  quota: number = TOTAL_QUOTA
+): CohortStats {
+  let kelasA = 0;
+  let kelasB = 0;
+  let kelasC = 0;
+  let kelasD = 0;
+  let pending = 0;
 
   for (const row of computed) {
     if (row.totalScore === null) {
@@ -189,15 +189,16 @@ export function computeCohortStats(computed: ComputedStudent[]): CohortStats {
       kelasB += 1;
     } else if (row.classGroup === 'Kelas C') {
       kelasC += 1;
-    } else {
+    } else if (row.classGroup === 'Kelas D') {
       kelasD += 1;
     }
   }
 
-  const totalObserved = kelasA + kelasB + kelasC + kelasD;
-  const totalRegistered = totalObserved + pending;
-  const quotaPercentage = Math.min(100, Math.round((totalRegistered / TOTAL_QUOTA) * 100));
-  const observedPercentage = Math.min(100, Math.round((totalObserved / TOTAL_QUOTA) * 100));
+  const safeQuota = quota > 0 ? quota : TOTAL_QUOTA;
+  const totalObserved = computed.filter((row) => row.totalScore !== null).length;
+  const totalRegistered = computed.length;
+  const quotaPercentage = Math.min(100, Math.round((totalRegistered / safeQuota) * 100));
+  const observedPercentage = Math.min(100, Math.round((totalObserved / safeQuota) * 100));
 
   const groups = [
     { label: 'Kelas A', count: kelasA },
@@ -209,7 +210,7 @@ export function computeCohortStats(computed: ComputedStudent[]): CohortStats {
   const dominantPct = totalObserved > 0 ? Math.round((dominant.count / totalObserved) * 100) : 0;
 
   return {
-    quota: TOTAL_QUOTA,
+    quota: safeQuota,
     totalRegistered,
     totalObserved,
     pendingVerification: pending,
@@ -217,8 +218,8 @@ export function computeCohortStats(computed: ComputedStudent[]): CohortStats {
     observedPercentage,
     distribution: { kelasA, kelasB, kelasC, kelasD },
     dominantClass: {
-      label: dominant.label,
-      count: dominant.count,
+      label: totalObserved > 0 ? dominant.label : 'Belum ada',
+      count: totalObserved > 0 ? dominant.count : 0,
       percentage: dominantPct,
     },
   };
@@ -248,20 +249,28 @@ export function round1(value: number): number {
   return Math.round(value * 10) / 10;
 }
 
-export function exportRankingToCsv(rows: ComputedStudent[], filterLabel: string): void {
+export function exportRankingToCsv(
+  rows: ComputedStudent[],
+  filterLabel: string,
+  criteria: Criterion[] = []
+): void {
+  const activeCriteria =
+    criteria.length > 0
+      ? criteria
+      : [
+          { key: 'c1', code: 'C1', shortName: 'Tes IQ' },
+          { key: 'c2', code: 'C2', shortName: 'Penghasilan Ortu' },
+          { key: 'c3', code: 'C3', shortName: 'Relasi Keluarga' },
+          { key: 'c4', code: 'C4', shortName: 'Prestasi Anak' },
+        ];
+
   const headers = [
     'Peringkat',
     'Nama Calon Siswa',
     'Jadwal Observasi',
     'Status Berkas',
-    'Tes IQ (C1)',
-    'Penghasilan Ortu (C2)',
-    'Relasi Keluarga (C3)',
-    'Prestasi Anak (C4)',
-    'Utility C1',
-    'Utility C2',
-    'Utility C3',
-    'Utility C4',
+    ...activeCriteria.map((c) => `${c.shortName} (${c.code})`),
+    ...activeCriteria.map((c) => `Utility ${c.code}`),
     'Skor SMART',
     'Penempatan Kelas',
     'Status',
@@ -283,14 +292,10 @@ export function exportRankingToCsv(rows: ComputedStudent[], filterLabel: string)
         r.student.name,
         formatScheduleId(r.student.schedule),
         r.statusBerkas,
-        r.shortLabels.c1,
-        r.shortLabels.c2,
-        r.shortLabels.c3,
-        r.shortLabels.c4,
-        r.totalScore !== null ? r.utilities.c1.toFixed(1) : '-',
-        r.totalScore !== null ? r.utilities.c2.toFixed(1) : '-',
-        r.totalScore !== null ? r.utilities.c3.toFixed(1) : '-',
-        r.totalScore !== null ? r.utilities.c4.toFixed(1) : '-',
+        ...activeCriteria.map((c) => r.shortLabels[c.key] ?? '-'),
+        ...activeCriteria.map((c) =>
+          r.totalScore !== null ? (r.utilities[c.key] ?? 0).toFixed(1) : '-'
+        ),
         r.totalScore !== null ? r.totalScore.toFixed(1) : '-',
         r.classGroup,
         r.admissionStatus,

@@ -11,21 +11,6 @@ export const TOTAL_QUOTA = 120;
 export const LOGIN_HERO_IMAGE =
   'https://lh3.googleusercontent.com/aida/ALJJyrAAtiZRT7k-BcfSMAhf_86VN6sH6dUGWSdpbPPM6R1xjjngDUodXR5yf3FJLNBdchEV48YO8ssnyPRkMQBDhDO1SD9hKc6vxKIpfWny756ipNluTa-xlbdfrFhPZfjI5Eex56mRKsCffQK1ZCdtigVHBgMtHFW1k-5qKAxHymMcWsWjMfK66s8RwIwk6xxe2miIpYE0BFhurvSpP_S9pTUTogHn8lpLVB3GF-Qfgb5nwl_tRdgN9Zz9xIuG4uY';
 
-/**
- * Historical batch offset representing the remaining archived cohort records outside
- * the 5 featured sample rows so Dashboard KPIs faithfully match the Stitch export
- * (108/120 total, 96 observed, 12 pending; distribution 19 A / 43 B / 24 C / 10 D)
- * while reacting live as the user edits, verifies, adds, or deletes students.
- */
-export const BASELINE_COHORT_OFFSET = {
-  // 5 initial records (4 observed: 0 A, 2 B, 1 C, 1 D; 1 pending)
-  kelasA: 19,
-  kelasB: 41,
-  kelasC: 23,
-  kelasD: 9,
-  pending: 11,
-};
-
 export const INITIAL_CRITERIA: Criterion[] = [
   {
     key: 'c1',
@@ -249,7 +234,7 @@ export const INITIAL_STUDENTS: StudentRecord[] = [
 export const INITIAL_NOTIFICATIONS: AppNotification[] = [
   {
     id: 'notif-1',
-    title: '12 berkas calon siswa menunggu verifikasi',
+    title: '1 berkas calon siswa menunggu verifikasi',
     detail: 'Calon Siswa 5 belum melengkapi Kartu Keluarga & Surat Lulus TK.',
     time: '10 menit lalu',
     read: false,
@@ -269,6 +254,6 @@ export const INITIAL_NOTIFICATIONS: AppNotification[] = [
     detail: 'Sesi observasi 14–16 Maret 2026 di Gedung SD Luqman Al-Hakim.',
     time: 'Hari ini, 07:30',
     read: true,
-    route: 'schedule',
+    route: 'students',
   },
 ];
