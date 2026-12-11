@@ -6,8 +6,13 @@ declare global {
   var __spkSslForceRequiredFallback: boolean | undefined;
 }
 
+export function normalizeDatabaseUrl(rawUrl: string): string {
+  const value = rawUrl.trim();
+  return value.startsWith('//') ? `mysql:${value}` : value;
+}
+
 export function isDatabaseConfigured(): boolean {
-  const dbUrl = process.env.DATABASE_URL?.trim() ?? '';
+  const dbUrl = normalizeDatabaseUrl(process.env.DATABASE_URL ?? '');
   const hasMysqlUrl = /^mysqls?:\/\//i.test(dbUrl);
   return Boolean(
     hasMysqlUrl ||
@@ -118,7 +123,7 @@ function buildSslConfig(forceRequiredFallback = false): mysql.SslOptions | undef
 }
 
 function parseDatabaseUrl(rawUrl: string): mysql.PoolOptions {
-  const parsed = new URL(rawUrl);
+  const parsed = new URL(normalizeDatabaseUrl(rawUrl));
   const database = parsed.pathname.replace(/^\//, '') || 'defaultdb';
   return {
     host: parsed.hostname,

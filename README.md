@@ -159,7 +159,7 @@ Untuk pengembangan **lokal**, selain variabel database MySQL, cukup isi:
 3. **Tambahkan Environment Variables di Vercel**
    Buka **Vercel → Project Settings → Environment Variables**, lalu isi sesuai template [`.env.example`](./.env.example):
    - `APP_URL` — URL domain produksi Vercel Anda
-   - `DATABASE_URL` — *Service URI* penuh dari Aiven Console *(atau gunakan variabel terpisah `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`)*
+   - `DATABASE_URL` — *Service URI* penuh dari Aiven Console, wajib diawali `mysql://` atau `mysqls://` (contoh: `mysql://user:password@host:10003/defaultdb?ssl-mode=REQUIRED`). Jika URI lama diawali `//`, aplikasi menormalkannya otomatis; tetap perbaiki nilainya di environment. Alternatif: gunakan variabel terpisah `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`.
    - `MYSQL_SSL_MODE` — `REQUIRED`
    - `MYSQL_SSL_CA_BASE64` — hasil encode `ca.pem` satu baris
    - `MYSQL_CONNECTION_LIMIT` — disarankan `5` untuk fungsi *serverless*
@@ -223,6 +223,10 @@ Untuk pengembangan **lokal**, selain variabel database MySQL, cukup isi:
 ## Riwayat Perubahan (Changelog)
 
 Format penomoran mengikuti *Semantic Versioning* (`MAJOR.MINOR.PATCH`).
+
+### `[1.3.1]` — 2026-12-11
+**Diperbaiki**
+- Menormalkan `DATABASE_URL` Aiven yang keliru diawali `//` menjadi URI `mysql://` sebelum diparsing, sehingga koneksi MySQL dan chatbot Dashboard tidak berhenti pada `ERR_INVALID_URL`. Menambahkan regression test untuk URI Aiven dan mendokumentasikan format URI yang benar.
 
 ### `[1.3.0]` — 2026-12-10
 **Ditambahkan & Disinkronkan**
