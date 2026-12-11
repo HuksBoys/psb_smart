@@ -23,7 +23,7 @@ const PAGE_META: Record<
 > = {
   dashboard: {
     title: 'Dashboard',
-    subtitle: 'Ringkasan seleksi penerimaan siswa baru & metode SMART SD Luqman Al-Hakim',
+    subtitle: 'Ringkasan seleksi penerimaan siswa baru & metode SMART SDN 78/IV Jambi',
     showDashboardTools: true,
   },
   students: {
@@ -61,7 +61,7 @@ function ActiveScreen() {
     session?.role === 'parent'
       ? {
           title: 'Cek Jadwal & Hasil Seleksi PSB',
-          subtitle: 'Portal Informasi Resmi Orang Tua — SD Luqman Al-Hakim Surabaya',
+          subtitle: 'Portal Informasi Resmi Orang Tua — SDN 78/IV Jambi',
         }
       : PAGE_META[effectiveWorkspaceRoute];
 

@@ -1,5 +1,5 @@
 -- ============================================================================
--- SPK-PSB SD Luqman Al-Hakim Surabaya — MySQL 8 Schema (Aiven Compatible)
+-- SPK-PSB SDN 78/IV Jambi — MySQL 8 Schema (Aiven Compatible)
 -- All tables declare explicit PRIMARY KEYs (required by Aiven MySQL).
 -- ============================================================================
 
@@ -130,7 +130,7 @@ CREATE TABLE IF NOT EXISTS notifications (
 -- ============================================================================
 
 INSERT INTO app_settings (setting_key, setting_value) VALUES
-  ('school_name', 'SD Luqman Al-Hakim Surabaya'),
+  ('school_name', 'SDN 78/IV Jambi'),
   ('academic_year', 'TA 2026/2027'),
   ('total_quota', '120')
 ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value);

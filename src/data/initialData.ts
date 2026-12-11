@@ -1,15 +1,15 @@
 import type { AppNotification, Criterion, StudentRecord } from '../types/spk';
 
-export const SCHOOL_NAME = 'SD Luqman Al-Hakim Surabaya';
+export const SCHOOL_NAME = 'SDN 78/IV Jambi';
 export const ACADEMIC_YEAR = 'TA 2026/2027';
 export const ACADEMIC_YEAR_SHORT = 'TA 26/27';
 export const TOTAL_QUOTA = 120;
 
 /**
- * Hero image exported directly from design/1._Multi-Role_Login_Page.html
+ * Hero image of SD Negeri 78/IV Jambi
  */
 export const LOGIN_HERO_IMAGE =
-  'https://lh3.googleusercontent.com/aida/ALJJyrAAtiZRT7k-BcfSMAhf_86VN6sH6dUGWSdpbPPM6R1xjjngDUodXR5yf3FJLNBdchEV48YO8ssnyPRkMQBDhDO1SD9hKc6vxKIpfWny756ipNluTa-xlbdfrFhPZfjI5Eex56mRKsCffQK1ZCdtigVHBgMtHFW1k-5qKAxHymMcWsWjMfK66s8RwIwk6xxe2miIpYE0BFhurvSpP_S9pTUTogHn8lpLVB3GF-Qfgb5nwl_tRdgN9Zz9xIuG4uY';
+  '/assets/aistudio/Screenshot_from_2026-12-11_14-21-17_559023d2.png';
 
 export const INITIAL_CRITERIA: Criterion[] = [
   {
@@ -251,7 +251,7 @@ export const INITIAL_NOTIFICATIONS: AppNotification[] = [
   {
     id: 'notif-3',
     title: 'Jadwal observasi gelombang berikutnya',
-    detail: 'Sesi observasi 14–16 Maret 2026 di Gedung SD Luqman Al-Hakim.',
+    detail: 'Sesi observasi 14–16 Maret 2026 di Gedung SDN 78/IV Jambi.',
     time: 'Hari ini, 07:30',
     read: true,
     route: 'students',

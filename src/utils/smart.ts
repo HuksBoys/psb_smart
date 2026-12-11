@@ -312,7 +312,7 @@ export function exportRankingToCsv(
   const link = document.createElement('a');
   const safeSlug = filterLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   link.href = url;
-  link.download = `Hasil-Ranking-SMART-SD-Luqman-Al-Hakim-${safeSlug}.csv`;
+  link.download = `Hasil-Ranking-SMART-SDN-78-IV-Jambi-${safeSlug}.csv`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

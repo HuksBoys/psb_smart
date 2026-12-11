@@ -137,7 +137,7 @@ export function AppShell({
   };
 
   return (
-    <div className="flex min-h-screen bg-surface text-on-surface font-body">
+    <div className="flex min-h-screen bg-surface text-on-surface font-body print:block print:bg-white print:text-black">
       {/* Compact Icon-Rail Left Sidebar (Desktop - Internal Staff/Admin Only) */}
       {!isParent && (
         <aside className="no-print hidden md:flex w-[72px] shrink-0 bg-surface-container-lowest border-r border-outline-variant flex-col items-center justify-between py-gutter-md min-h-screen sticky top-0 h-screen z-30">
@@ -232,7 +232,7 @@ export function AppShell({
                         SPK-PSB SMART
                       </p>
                       <p className="font-title text-body-sm text-on-surface truncate">
-                        SD Luqman Al-Hakim
+                        SDN 78/IV Jambi
                       </p>
                     </div>
                   </div>
@@ -294,7 +294,7 @@ export function AppShell({
       </AnimatePresence>
 
       {/* Main Workspace */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-x-clip">
+      <div className="flex-1 flex flex-col min-w-0 overflow-x-clip print:overflow-visible">
         {/* Top Bar */}
         <header className="no-print min-h-[72px] px-4 sm:px-gutter-lg py-3 flex items-center justify-between gap-gutter-md shrink-0">
           <div className="flex items-center gap-3 min-w-0">

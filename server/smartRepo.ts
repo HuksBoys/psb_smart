@@ -168,6 +168,15 @@ async function ensureStudentScoresTable(pool: mysql.Pool): Promise<void> {
     }
   }
 
+  await pool.execute(
+    "UPDATE app_settings SET setting_value = ? WHERE setting_key = 'school_name' AND setting_value LIKE '%Luqman%'",
+    [SCHOOL_NAME]
+  );
+  await pool.execute(
+    "UPDATE notifications SET detail = ? WHERE id = 'notif-3' AND detail LIKE '%Luqman%'",
+    [`Sesi observasi 14–16 Maret 2026 di Gedung ${SCHOOL_NAME}.`]
+  );
+
   globalThis.__spkStudentScoresEnsured = true;
 }
 
@@ -297,7 +306,11 @@ export async function fetchFullState(pool: mysql.Pool): Promise<SyncedSnapshot> 
   );
 
   const settingsMap = new Map(settingRows.map((s) => [s.setting_key, s.setting_value]));
-  const schoolName = settingsMap.get('school_name') ?? SCHOOL_NAME;
+  const rawSchoolName = settingsMap.get('school_name');
+  const schoolName =
+    rawSchoolName && !rawSchoolName.toLowerCase().includes('luqman')
+      ? rawSchoolName
+      : SCHOOL_NAME;
   const academicYear = settingsMap.get('academic_year') ?? ACADEMIC_YEAR;
   const totalQuota = Number(settingsMap.get('total_quota')) || TOTAL_QUOTA;
 
@@ -485,7 +498,11 @@ export async function fetchReadOnlyPsbState(pool: mysql.Pool): Promise<ReadOnlyP
     await conn.commit();
 
     const settingsMap = new Map(settingRows.map((s) => [s.setting_key, s.setting_value]));
-    const schoolName = settingsMap.get('school_name') ?? SCHOOL_NAME;
+    const rawSchoolName = settingsMap.get('school_name');
+    const schoolName =
+      rawSchoolName && !rawSchoolName.toLowerCase().includes('luqman')
+        ? rawSchoolName
+        : SCHOOL_NAME;
     const academicYear = settingsMap.get('academic_year') ?? ACADEMIC_YEAR;
     const totalQuota = Number(settingsMap.get('total_quota')) || TOTAL_QUOTA;
 

@@ -1,10 +1,10 @@
-# SPK-PSB SD Luqman Al-Hakim Surabaya
+# SPK-PSB SDN 78/IV Jambi
 
 **Versi:** `1.3.0`  
 **Status Penyimpanan:** Sinkronisasi **Aiven MySQL 8** (`/api/*` via `mysql2`) dengan *fallback* otomatis `localStorage` bila variabel database belum diatur  
 **Tahun Ajaran Default:** `TA 2026/2027` (Kuota: `120 Siswa`)
 
-Sistem Pendukung Keputusan (SPK) Penerimaan Siswa Baru berbasis metode **SMART (*Simple Multi-Attribute Rating Technique*)** untuk membantu panitia **SD Luqman Al-Hakim Surabaya** dalam mengelola verifikasi berkas digital, jadwal observasi, kalibrasi bobot kriteria, perhitungan nilai *utility*, hingga perankingan dan penempatan kelas (`Kelas A–D`) secara transparan dan terukur.
+Sistem Pendukung Keputusan (SPK) Penerimaan Siswa Baru berbasis metode **SMART (*Simple Multi-Attribute Rating Technique*)** untuk membantu panitia **SDN 78/IV Jambi** dalam mengelola verifikasi berkas digital, jadwal observasi, kalibrasi bobot kriteria, perhitungan nilai *utility*, hingga perankingan dan penempatan kelas (`Kelas A–D`) secara transparan dan terukur.
 
 ---
 
@@ -252,7 +252,7 @@ Format penomoran mengikuti *Semantic Versioning* (`MAJOR.MINOR.PATCH`).
 
 ### `[1.0.0]` — 2026-12-07
 **Rilis Awal**
-- Membangun aplikasi web **SPK-PSB SD Luqman Al-Hakim Surabaya** berbasis React 19, TypeScript, Vite 8, dan Tailwind CSS v4 dengan tema *dark obsidian* dan aksen *electric lime*.
+- Membangun aplikasi web **SPK-PSB SDN 78/IV Jambi** berbasis React 19, TypeScript, Vite 8, dan Tailwind CSS v4 dengan tema *dark obsidian* dan aksen *electric lime*.
 - Mengimplementasikan 6 halaman utama lengkap: *Multi-Role Login*, *Main Dashboard*, *Master Kriteria & Pembobotan SMART*, *Input Data Calon Siswa (Berkas & Observasi)*, *Detail Perhitungan Metode SMART*, dan *Hasil Perankingan & Penempatan Kelas*.
 - Membangun engine perhitungan SMART interaktif (`u(ai) = Σ (wj × ui(ai))`), rincian substitusi rumus per siswa, validasi total bobot `100%`, serta persistensi data otomatis di `localStorage` dengan opsi *Reset Data Awal*.
 - Menambahkan fitur pencarian cepat & popover notifikasi di Dashboard, grafik batang & donat interaktif, mode baca khusus **Portal Orang Tua**, ekspor **Excel (`.csv` UTF-8 BOM)**, dan cetak/ekspor **PDF (`@media print`)**.

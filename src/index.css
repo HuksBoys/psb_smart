@@ -208,15 +208,17 @@
 /* Dedicated print layout for official PDF export */
 @media print {
   @page {
-    size: A4 landscape;
+    size: A4 portrait;
     margin: 14mm;
   }
 
   html,
   body {
     background: #ffffff !important;
-    color: #111827 !important;
+    color: #000000 !important;
     color-scheme: light !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
   .no-print {
@@ -227,20 +229,19 @@
     display: block !important;
   }
 
-  .print-surface {
+  .print-report {
+    font-family: "Times New Roman", Times, Georgia, serif !important;
     background: #ffffff !important;
-    color: #111827 !important;
-    border-color: #d1d5db !important;
-    box-shadow: none !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
-  .print-surface * {
-    color: #111827 !important;
-    border-color: #d1d5db !important;
-  }
-
-  .print-surface thead {
-    background: #f3f4f6 !important;
+  .print-yellow-bg {
+    background-color: #ffff00 !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 }
 

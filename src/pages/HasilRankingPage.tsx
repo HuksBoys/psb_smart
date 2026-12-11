@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { Icon } from '../components/Icon';
+import { OfficialPdfReport } from '../components/OfficialPdfReport';
 import { useSpk } from '../context/SpkContext';
 import { ACADEMIC_YEAR, SCHOOL_NAME } from '../data/initialData';
 import { exportRankingToCsv, getClassBadgeClasses } from '../utils/smart';
@@ -230,17 +231,15 @@ export function HasilRankingPage() {
   }
 
   return (
-    <main className="flex-1 px-4 sm:px-gutter-lg pb-gutter-lg flex flex-col gap-gutter-md">
-        {/* Printable official header (visible only on PDF print) */}
-        <div className="hidden print-only mb-4 pb-3 border-b border-gray-400">
-          <h1 className="text-xl font-bold text-gray-900">
-            Laporan Hasil Perankingan &amp; Penempatan Kelas ({settings.academicYear || ACADEMIC_YEAR})
-          </h1>
-          <p className="text-sm text-gray-700">
-            {settings.schoolName || SCHOOL_NAME} · Metode Simple Multi-Attribute Rating Technique (SMART) · Filter:{' '}
-            {activeFilterLabel}
-          </p>
-        </div>
+    <main className="flex-1 px-4 sm:px-gutter-lg pb-gutter-lg print:p-0 flex flex-col gap-gutter-md">
+        {/* Printable official report matching formal school template */}
+        <OfficialPdfReport
+          schoolName={settings.schoolName || SCHOOL_NAME}
+          academicYear={settings.academicYear || ACADEMIC_YEAR}
+          filterLabel={activeFilterLabel}
+          criteria={criteria}
+          rows={filteredRows.length > 0 ? filteredRows : rankedStudents}
+        />
 
         {/* Top Action & Filter Header */}
         <section className="no-print flex flex-wrap items-center justify-between gap-gutter-md bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-md">
@@ -297,7 +296,7 @@ export function HasilRankingPage() {
         {/* Summary Bar: 4 Threshold Cards */}
         <section
           aria-label="Ambang Batas Penempatan Kelas"
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch"
+          className="no-print grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch"
         >
           {THRESHOLD_CARDS.map((card) => {
             const isSelected = activeFilter === card.filterId;
@@ -308,7 +307,7 @@ export function HasilRankingPage() {
                 onClick={() =>
                   setActiveFilter((prev) => (prev === card.filterId ? 'all' : card.filterId))
                 }
-                className={`print-surface h-full text-left bg-surface-container-lowest border rounded-xl p-gutter-md flex items-center justify-between gap-3 transition-colors duration-state-change ${
+                className={`h-full text-left bg-surface-container-lowest border rounded-xl p-gutter-md flex items-center justify-between gap-3 transition-colors duration-state-change ${
                   isSelected
                     ? 'border-primary bg-primary-container/20'
                     : 'border-outline-variant hover:border-outline'
@@ -329,7 +328,7 @@ export function HasilRankingPage() {
         </section>
 
         {/* Main Leaderboard Table */}
-        <article className="print-surface bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+        <article className="no-print bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
           <header className="flex items-center justify-between gap-3 flex-wrap">
             <div>
               <h2 className="font-headline text-title-lg text-on-surface">

@@ -281,12 +281,12 @@ export function SpkProvider({ children }: { children: React.ReactNode }) {
   // Ensure document title updates per active view
   useEffect(() => {
     const titles: Record<RouteId, string> = {
-      login: 'Masuk — SPK-PSB SD Luqman Al-Hakim Surabaya',
-      dashboard: 'Dashboard — SPK-PSB SD Luqman Al-Hakim Surabaya',
-      students: 'Data Calon Siswa & Jadwal Observasi — SPK-PSB SD Luqman Al-Hakim Surabaya',
-      criteria: 'Master Kriteria & Pembobotan SMART — SPK-PSB SD Luqman Al-Hakim Surabaya',
-      smart: 'Perhitungan Metode SMART — SPK-PSB SD Luqman Al-Hakim Surabaya',
-      ranking: 'Hasil Perankingan & Penempatan Kelas — SPK-PSB SD Luqman Al-Hakim Surabaya',
+      login: 'Masuk — SPK-PSB SDN 78/IV Jambi',
+      dashboard: 'Dashboard — SPK-PSB SDN 78/IV Jambi',
+      students: 'Data Calon Siswa & Jadwal Observasi — SPK-PSB SDN 78/IV Jambi',
+      criteria: 'Master Kriteria & Pembobotan SMART — SPK-PSB SDN 78/IV Jambi',
+      smart: 'Perhitungan Metode SMART — SPK-PSB SDN 78/IV Jambi',
+      ranking: 'Hasil Perankingan & Penempatan Kelas — SPK-PSB SDN 78/IV Jambi',
     };
     document.title = titles[route];
   }, [route]);

@@ -411,13 +411,12 @@ export function LoginPage() {
         {!imgFailed && (
           <img
             src={LOGIN_HERO_IMAGE}
-            referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
-            alt="Ilustrasi lingkungan sekolah dasar modern SD Luqman Al-Hakim Surabaya"
-            className="absolute inset-0 w-full h-full object-cover opacity-55"
+            alt="Gerbang SD Negeri 78/IV Jambi"
+            className="absolute inset-0 w-full h-full object-cover object-center opacity-85"
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/85 to-surface/50" />
+        <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/75 to-surface/20" />
 
         {/* Top Badge */}
         <div className="relative z-10 flex items-center justify-between">
